@@ -16,14 +16,7 @@ const eventSchema = new mongoose.Schema({
     organizer: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
-        required: true,
-        validate: {
-            validator: async function(userId) {
-                const user = await mongoose.model("User").findById(userId);
-                return user && user.role === "Organizer";
-            },
-            message: "Organizer must be a user with the 'Organizer' role."
-        }
+        required: true
     }
 }, { timestamps: true });
 
