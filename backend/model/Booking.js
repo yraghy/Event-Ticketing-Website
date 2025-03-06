@@ -1,14 +1,25 @@
 const mongoose = require('mongoose');
 
-const bookingSchema = new mongoose.Schema({
-    NumberofTicketsBooked: { type: Number, required: true, min: 1 },
-    totalPrice: { type: Number, required: true, min: 0 },
+const bookingSchema = new mongoose.Schema(
+    {
+    numberOfTicketsBooked: {
+        type: Number,
+        required: true,
+        min: 1
+    },
+    totalPrice: {
+        type: Number,
+        required: true,
+        min: 0
+    },
     status: {
         type: String,
         enum: ["pending", "confirmed", "canceled"],
         default: "pending"
     },
+
     timestamp: { type: Date, default: Date.now },
+
     user: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
@@ -19,6 +30,6 @@ const bookingSchema = new mongoose.Schema({
         ref: "Event",
         required: true
     }
-})
+});
 
 module.exports = mongoose.model("Booking", bookingSchema);
