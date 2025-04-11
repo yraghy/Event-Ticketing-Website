@@ -34,6 +34,28 @@ const EventController = {
       res.status(500).json({ message: "Error creating event", error });
     }
   },
+  GetAllEvents: async (req, res) => {
+    try {
+      const events = await EventModel.find();
+      res.status(200).json(events);
+    } catch (error) {
+      console.error("Error fetching events:", error);
+      res.status(500).json({ message: "Error fetching events", error });
+    }
+  },
+
+  GetEventById: async (req, res) => {
+    try {
+      const { id } = req.params;
+      const event = await EventModel.findById(id);
+      if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+      res.status(200).json(event);
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching event", error });
+    }
+  },
 };
 
 module.exports = EventController;
