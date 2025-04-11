@@ -56,6 +56,20 @@ const EventController = {
       res.status(500).json({ message: "Error fetching event", error });
     }
   },
+  UpdateEvent: async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updatedEvent = await EventModel.findByIdAndUpdate(id, req.body, {
+        new: true,
+      });
+      if (!updatedEvent) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+      res.status(200).json(updatedEvent);
+    } catch (error) {
+      res.status(500).json({ message: "Error updating event", error });
+    }
+  },
 };
 
 module.exports = EventController;
