@@ -1,5 +1,4 @@
-const EventModel = require("../models/EventModel");
-const UserModel = require("../models/UserModel");
+import EventModel from "../models/EventModel.js";
 
 const EventController = {
   CreateEvent: async (req, res) => {
@@ -43,7 +42,6 @@ const EventController = {
       res.status(500).json({ message: "Error fetching events", error });
     }
   },
-
   GetEventById: async (req, res) => {
     try {
       const { id } = req.params;
@@ -82,7 +80,6 @@ const EventController = {
       res.status(500).json({ message: "Error deleting event", error });
     }
   },
-
   GetUserEvents: async (req, res) => {
     try {
       const { userId } = req.params;
@@ -94,4 +91,4 @@ const EventController = {
   },
 };
 
-module.exports = EventController;
+export default EventController;

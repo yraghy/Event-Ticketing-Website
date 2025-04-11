@@ -1,4 +1,4 @@
-module.exports = function authorizationMiddleware(roles) {
+export default function authorizationMiddleware(roles) {
   return (req, res, next) => {
     if (!req.user || !req.user.role) {
       return res.status(401).json({ message: "User not authenticated" });
@@ -12,4 +12,4 @@ module.exports = function authorizationMiddleware(roles) {
 
     next();
   };
-};
+}
