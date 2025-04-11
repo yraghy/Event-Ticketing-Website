@@ -1,1 +1,108 @@
+//requirements/imports
+const Booking = require('/models/BookingModel')
+const Event = require('/models/EventModel')
+const User =  require('/models/UserModel')
+const bcrypt = require('bcrypt')
+const jwt = require('jsonwebtoken')
+// const secretKey = process.env.SECRET_KEY   !!!!!!Add SecretKey in .env!!!!!
 
+const userController = {
+
+//register
+
+//login
+
+//forget password
+
+//get all users
+getAllUsers: async(req, res)=> {
+  try{
+    const users = await User.find();
+    return res.status(200).json(users);
+  } catch(e){
+    return res.status(500).json({ message: e.message });
+  }
+},
+//get current user's profile
+getCurrentUser: async(req, res)=> {
+  res.send(req.user);
+},
+//update current user's profile
+
+//get a certain user's details (using ID)
+getUser: async(req, res)=> {
+  try{
+    const user = await User.findById(req.params.id)
+    return res.status(200).json(user)
+  } catch(e) {
+    return res.status(500).json({ message: e.message })
+  }
+},
+//update a cerain user's profile (using ID)
+updateUser: async(req, res)=> {
+  try{
+    const { name, email, role, profilePicture } = req.body;
+    const updateData = {};
+    if (name) updateData.name = name;
+    if (email) updateData.email = email;
+    if (role) {
+      if (!["Standard User", "Organizer", "System Admin"].includes(role)) {
+        return res.status(400).json({ message: "Invalid role" });
+      }
+      updateData.role = role;
+    }
+    if (profilePicture) updateData.profilePicture = profilePicture;
+    const user = await User.findByIdAndUpdate(
+      req.params.id,
+      {name: req.body.name},
+      {new: true}
+    );
+    return res.status(200).json({user, msg: "User updated successfully"});
+  } catch (e) {
+    return res.status(500).json({ message: e.message });
+  }
+},
+//update a user's role
+updateUserRole: async (req, res) => {
+  try {
+    const { role } = req.body;
+    
+    if (!["Standard User", "Organizer", "System Admin"].includes(role)) {
+      return res.status(400).json({ message: "Invalid role" });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.params.id,
+      { role },
+      { new: true }
+    );
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    res.status(200).json({
+      message: "User role updated successfully",
+      user
+    });
+  } catch (e) {
+    res.status(500).json({ message: e.message});
+  }
+},
+//delete a certain user (using ID)
+deleteUser: async(req, res) => {
+  try{
+    const user = await userModel.findByIdAndDelete(req.params.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      await Booking.deleteMany({ user: userId });
+      if (user.role === "Organizer") {
+        await Event.deleteMany({ organizer: userId });
+      }
+    return res.status(200).json({user, msg: "User deleted successfully"});
+  } catch (e){
+    return res.status(500).json({ message: e.message });
+  }
+},
+}
