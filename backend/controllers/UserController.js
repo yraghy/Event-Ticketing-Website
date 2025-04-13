@@ -68,6 +68,32 @@ const userController = {
 
 
 //forget password
+  forgetPassword: async (req, res) => {
+    try {
+      const { email } = req.body;
+
+      // Check if user exists
+      const user = await User.findOne({ email });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Generate a reset token
+      const resetToken = jwt.sign(
+          { userId: user._id },
+          process.env.SECRET_KEY,
+          { expiresIn: "15m" }
+      );
+
+      // Send the reset token via email (requires nodemailer setup)
+      // Example: await sendEmail(user.email, "Password Reset", `Your reset token: ${resetToken}`);
+
+      res.status(200).json({ message: "Password reset token sent to email" });
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+
 
 //get all users
 getAllUsers: async(req, res)=> {
