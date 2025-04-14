@@ -4,7 +4,7 @@ const Event = require('/models/EventModel')
 const User =  require('/models/UserModel')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
-// const secretKey = process.env.SECRET_KEY   !!!!!!Add SecretKey in .env!!!!!
+const secretKey = process.env.SECRET_KEY
 
 const userController = {
 
@@ -66,7 +66,6 @@ const userController = {
     }
   },
 
-
 //forget password
   forgetPassword: async (req, res) => {
     try {
@@ -109,7 +108,34 @@ getCurrentUser: async(req, res)=> {
   res.send(req.user);
 },
 //update current user's profile
+updateCurrentUser: async(req, res) => {
+try{
+  const userId = req.user.userId;
+  const {name, email, password, profilePicture} = req.body;
 
+  const updateData = {};
+  if(name) updateData.name = name;
+  if(email) updateData.email = email;
+  if(profilePicture) updateData.profilePicture = profilePicture;
+
+  if(password) {
+    updateData.password = await bcrypt.hash(password, 10);
+  }
+
+  const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      updateData,
+      {new: true}
+  ).select("-password");
+
+  return res.status(200).json({
+    user: updatedUser,
+    message: "Profile updated successfully"
+  });
+} catch(e) {
+  return res.status(500).json({message: e.message});
+}
+},
 //get a certain user's details (using ID)
 getUser: async(req, res)=> {
   try{
@@ -119,7 +145,7 @@ getUser: async(req, res)=> {
     return res.status(500).json({ message: e.message })
   }
 },
-//update a cerain user's profile (using ID)
+//update a certain user's profile (using ID)
 updateUser: async(req, res)=> {
   try{
     const { name, email, role, profilePicture } = req.body;

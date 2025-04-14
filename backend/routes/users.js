@@ -1,6 +1,6 @@
 const express = require("express");
-const UserController = require("/Controllers/userController");
-const authorizationMiddleware = require("/middleware/authorizationMiddleware");
+const UserController = require("../Controllers/userController");
+const authorizationMiddleware = require("../middleware/authorizationMiddleware");
 const router = express.Router();
 
 // register a user
@@ -28,7 +28,9 @@ router.get('/:id', authorizationMiddleware(['admin']), UserController.getUser);
 router.put('/:id', authorizationMiddleware(['admin']), UserController.updateUser);
 
 // update user role
-router.put('/:id', authorizationMiddleware(['admin']), UserController.updateUserRole);
+router.patch('/:id', authorizationMiddleware(['admin']), UserController.updateUserRole);
 
 //delete a user
 router.delete('/:id', authorizationMiddleware(['admin']), UserController.deleteUser);
+
+module.exports = router;
