@@ -16,10 +16,10 @@ router.put("/forgetPassword", UserController.forgetPassword);
 router.get("/", authorizationMiddleware(['admin']), UserController.getAllUsers);
 
 // get current user
-router.get('/current', authorizationMiddleware(['admin', 'user']), UserController.getCurrentUser);
+router.get('/profile', authorizationMiddleware(['admin', 'user']), UserController.getCurrentUser);
 
 //update current user
-router.put('/:id', authorizationMiddleware(['admin', 'user']), UserController.updateCurrentUser);
+router.put('/profile', authorizationMiddleware(['admin', 'user']), UserController.updateCurrentUser);
 
 // get a user by id
 router.get('/:id', authorizationMiddleware(['admin']), UserController.getUser);
@@ -28,7 +28,7 @@ router.get('/:id', authorizationMiddleware(['admin']), UserController.getUser);
 router.put('/:id', authorizationMiddleware(['admin']), UserController.updateUser);
 
 // update user role
-router.patch('/:id', authorizationMiddleware(['admin']), UserController.updateUserRole);
+router.put('/:id', authorizationMiddleware(['admin']), UserController.updateUserRole);
 
 //delete a user
 router.delete('/:id', authorizationMiddleware(['admin']), UserController.deleteUser);
