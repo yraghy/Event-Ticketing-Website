@@ -6,6 +6,7 @@ import bookingRoutes from "./routes/Bookings.js";
 import cookieParser from "cookie-parser";
 import userRoutes from "./routes/users.js";
 import authRouter from "./routes/auth.js";
+import authenticationMiddleware from "./middleware/authenticationMiddleware.js";
 dotenv.config();
 const app = express();
 app.use(express.json());
@@ -14,6 +15,7 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 
 app.use("/api/v1/auth", authRouter);
+app.use(authenticationMiddleware); // Apply authentication middleware to all routes below this line
 app.use("/api/v1/events", EventRouter);
 app.use("/api/v1/bookings", bookingRoutes);
 app.use("/api/v1/users", userRoutes);

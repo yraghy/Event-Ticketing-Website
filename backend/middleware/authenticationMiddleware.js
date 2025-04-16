@@ -1,7 +1,8 @@
 import jwt from "jsonwebtoken";
+
 const secretKey = process.env.SECRET_KEY;
 
-module.exports = function authenticationMiddleware(req, res, next) {
+const authenticationMiddleware = (req, res, next) => {
   const cookie = req.cookies;
 
   if (!cookie) {
@@ -21,3 +22,5 @@ module.exports = function authenticationMiddleware(req, res, next) {
     next();
   });
 };
+
+export default authenticationMiddleware;
