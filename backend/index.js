@@ -1,18 +1,20 @@
 import express from "express";
+import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import EventRouter from "./routes/Event.js";
-
-
+import bookingRoutes from "./routes/Bookings.js";
+import UserRouters from "./routes/users.js";
+import authenticationMiddleware from "./middleware/authenticationMiddleware.js";
 dotenv.config();
-
 const app = express();
 app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+app.use(cookieParser());
 
 app.use("/api/v1/events", EventRouter);
-
-import bookingRoutes from "./routes/Bookings.js";
-app.use('/api/v1/bookings', bookingRoutes);
+app.use("/api/v1/bookings", bookingRoutes);
+app.use("/api/v1/users", UserRouters);
 
 app.get("/", (req, res) => {
   res.send("Hello from the server!");
