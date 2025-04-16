@@ -7,6 +7,7 @@ import cookieParser from "cookie-parser";
 import userRoutes from "./routes/users.js";
 import authRouter from "./routes/auth.js";
 import authenticationMiddleware from "./middleware/authenticationMiddleware.js";
+
 dotenv.config();
 const app = express();
 app.use(express.json());

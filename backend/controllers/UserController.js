@@ -9,24 +9,28 @@ import crypto from "crypto";
 const secretKey = process.env.SECRET_KEY;
 
 const userController = {
-  //register
   register: async (req, res) => {
     try {
-      const { name, email, password } = req.body;
-      name = name.trim();
-      email = email.trim();
-      password = password.trim();
-      // Check if user already exists
-      const existingUser = await User.findOne({ email });
+      let { name, email, password } = req.body;
 
-      if (existingUser) {
-        return res.status(400).json({ message: "User already exists" });
-      }
+      // Validate input
       if (!name || !email || !password) {
         return res.status(400).json({
           message: "Please provide name, email, and password",
         });
       }
+
+      // Trim input
+      name = name.trim();
+      email = email.trim();
+      password = password.trim();
+
+      // Check if user already exists
+      const existingUser = await User.findOne({ email });
+      if (existingUser) {
+        return res.status(400).json({ message: "User already exists" });
+      }
+
       // Hash the password
       const hashedPassword = await bcrypt.hash(password, 10);
 
