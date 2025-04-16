@@ -1,36 +1,37 @@
-const express = require("express");
-const UserController = require("../Controllers/userController");
-const authorizationMiddleware = require("../middleware/authorizationMiddleware");
+import express from "express";
+import UserController from "../controllers/userController.js";
+import authorizationMiddleware from "../middleware/authorizationMiddleware.js";
+
 const router = express.Router();
 
-// register a user
+// Register a user
 router.post("/register", UserController.registerUser);
 
-// user login
+// User login
 router.post("/login", UserController.loginUser);
 
-// forget password
+// Forget password
 router.put("/forgetPassword", UserController.forgetPassword);
 
-// get all users
-router.get("/", authorizationMiddleware(['admin']), UserController.getAllUsers);
+// Get all users (System Admin only)
+router.get("/", authorizationMiddleware(["System Admin"]), UserController.getAllUsers);
 
-// get current user
-router.get('/profile', authorizationMiddleware(['admin', 'user']), UserController.getCurrentUser);
+// Get current user (Admin and Standard User)
+router.get("/profile", authorizationMiddleware(["System Admin", "Standard User"]), UserController.getCurrentUser);
 
-//update current user
-router.put('/profile', authorizationMiddleware(['admin', 'user']), UserController.updateCurrentUser);
+// Update current user (Admin and Standard User)
+router.put("/profile", authorizationMiddleware(["System Admin", "Standard User"]), UserController.updateCurrentUser);
 
-// get a user by id
-router.get('/:id', authorizationMiddleware(['admin']), UserController.getUser);
+// Get a user by ID (System Admin only)
+router.get("/:id", authorizationMiddleware(["System Admin"]), UserController.getUser);
 
-//update certain user
-router.put('/:id', authorizationMiddleware(['admin']), UserController.updateUser);
+// Update a specific user (System Admin only)
+router.put("/:id", authorizationMiddleware(["System Admin"]), UserController.updateUser);
 
-// update user role
-router.put('/:id', authorizationMiddleware(['admin']), UserController.updateUserRole);
+// Update user role (System Admin only)
+router.put("/:id/role", authorizationMiddleware(["System Admin"]), UserController.updateUserRole);
 
-//delete a user
-router.delete('/:id', authorizationMiddleware(['admin']), UserController.deleteUser);
+// Delete a user (System Admin only)
+router.delete("/:id", authorizationMiddleware(["System Admin"]), UserController.deleteUser);
 
-module.exports = router;
+export default router;
