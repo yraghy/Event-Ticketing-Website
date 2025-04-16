@@ -12,6 +12,13 @@ const BookingController = {
       const { eventId, numberOfTickets } = req.body;
       const userId = req.user.id; // Assuming user ID is available from auth middleware
 
+      // Validate number of tickets
+      if (numberOfTickets < 1) {
+        await session.abortTransaction();
+        session.endSession();
+        return res.status(400).json({ message: 'Number of tickets must be at least 1' });
+      }
+
       // Find event and check availability
       const event = await Event.findById(eventId).session(session);
       if (!event) {
@@ -62,15 +69,15 @@ const BookingController = {
     try {
       const { id } = req.params;
       const booking = await Booking.findById(id)
-        .populate('event')
-        .populate('user', 'name email'); // Only return user's name and email
+          .populate('event', 'title date location ticketPricing')
+          .populate('user', 'name email'); // Only return user's name and email
 
       if (!booking) {
         return res.status(404).json({ message: 'Booking not found' });
       }
 
       // Ensure user can only access their own bookings (unless admin)
-      if (booking.user._id.toString() !== req.user.id && req.user.role !== 'admin') {
+      if (booking.user._id.toString() !== req.user.id && req.user.role !== 'System Admin') {
         return res.status(403).json({ message: 'Unauthorized to access this booking' });
       }
 
@@ -85,8 +92,8 @@ const BookingController = {
     try {
       const userId = req.user.id;
       const bookings = await Booking.find({ user: userId })
-        .populate('event', 'title date location')
-        .sort({ timestamp: -1 });
+          .populate('event', 'title date location')
+          .sort({ timestamp: -1 });
 
       res.status(200).json(bookings);
     } catch (error) {
@@ -113,7 +120,7 @@ const BookingController = {
       }
 
       // Ensure user can only cancel their own bookings (unless admin)
-      if (booking.user.toString() !== userId && req.user.role !== 'admin') {
+      if (booking.user.toString() !== userId && req.user.role !== 'System Admin') {
         await session.abortTransaction();
         session.endSession();
         return res.status(403).json({ message: 'Unauthorized to cancel this booking' });
