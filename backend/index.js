@@ -10,6 +10,9 @@ app.use(express.json());
 
 app.use("/api/v1/events", EventRouter);
 
+const bookingRoutes = require('./routes/Bookings.js');
+app.use('/api/v1/bookings', bookingRoutes);
+
 app.get("/", (req, res) => {
   res.send("Hello from the server!");
 });

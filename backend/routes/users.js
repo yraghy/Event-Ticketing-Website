@@ -1,25 +1,25 @@
 const express = require("express");
-const UserController = require("/Controllers/userController");
-const authorizationMiddleware = require("/middleware/authorizationMiddleware");
+const UserController = require("backend/controllers/userController");
+const authorizationMiddleware = require("backend/middleware/authorizationMiddleware");
 const router = express.Router();
 
 // get all users
-router.get("/", authorizationMiddleware(['admin']), UserController.getAllUsers);
+router.get("/", authorizationMiddleware(['System Admin','Organizer']), UserController.getAllUsers);
 
-// get current user
-router.get('/current', authorizationMiddleware(['admin', 'user']), UserController.getCurrentUser);
+// get current Standard User
+router.get('/current', authorizationMiddleware(['System Admin', 'Standard User','Organizer']), UserController.getCurrentUser);
 
-//update current user
-router.put('/:id', authorizationMiddleware(['admin', 'user']), UserController.updateCurrentUser);
+//update current Standard User
+router.put('/:id', authorizationMiddleware(['System Admin', 'Standard User','Organizer']), UserController.updateCurrentUser);
 
-// get a user by id
-router.get('/:id', authorizationMiddleware(['admin']), UserController.getUser);
+// get a Standard User by id
+router.get('/:id', authorizationMiddleware(['System Admin','Organizer']), UserController.getUser);
 
-//update certain user
-router.put('/:id', authorizationMiddleware(['admin']), UserController.updateUser);
+//update certain Standard User
+router.put('/:id', authorizationMiddleware(['System Admin']), UserController.updateUser);
 
-// update user role
-router.put('/:id', authorizationMiddleware(['admin']), UserController.updateUserRole);
+// update Standard User role
+router.put('/:id', authorizationMiddleware(['System Admin']), UserController.updateUserRole);
 
-//delete a user
-router.delete('/:id', authorizationMiddleware(['admin']), UserController.deleteUser);
+//delete a Standard User
+router.delete('/:id', authorizationMiddleware(['System Admin']), UserController.deleteUser);
