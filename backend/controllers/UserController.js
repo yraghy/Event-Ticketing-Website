@@ -1,26 +1,32 @@
-//requirements/imports
-const Booking = require('/models/BookingModel')
-const Event = require('/models/EventModel')
-const User =  require('/models/UserModel')
-const bcrypt = require('bcrypt')
-const jwt = require('jsonwebtoken')
-const nodemailer = require('nodemailer')
-const crypto = require('crypto')
-const secretKey = process.env.SECRET_KEY
+import Booking from "../models/BookingModel.js";
+import Event from "../models/EventModel.js";
+import User from "../models/UserModel.js";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import nodemailer from "nodemailer";
+import crypto from "crypto";
+
+const secretKey = process.env.SECRET_KEY;
 
 const userController = {
-
   //register
   register: async (req, res) => {
     try {
       const { name, email, password } = req.body;
-
+      name = name.trim();
+      email = email.trim();
+      password = password.trim();
       // Check if user already exists
       const existingUser = await User.findOne({ email });
+
       if (existingUser) {
         return res.status(400).json({ message: "User already exists" });
       }
-
+      if (!name || !email || !password) {
+        return res.status(400).json({
+          message: "Please provide name, email, and password",
+        });
+      }
       // Hash the password
       const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -38,7 +44,7 @@ const userController = {
     }
   },
 
-//login
+  //login
   login: async (req, res) => {
     try {
       const { email, password } = req.body;
@@ -57,9 +63,9 @@ const userController = {
 
       // Generate JWT token
       const token = jwt.sign(
-          { user: { id: user._id, role: user.role } },
-          process.env.SECRET_KEY,
-          { expiresIn: "1h" }
+        { user: { id: user._id, role: user.role } },
+        process.env.SECRET_KEY,
+        { expiresIn: "1h" }
       );
 
       res.status(200).json({ message: "Login successful", token });
@@ -68,7 +74,7 @@ const userController = {
     }
   },
 
-//forget password
+  //forget password
   forgetPassword: async (req, res) => {
     try {
       const { email } = req.body;
@@ -87,7 +93,7 @@ const userController = {
       // );
 
       const otp = Math.floor(100000 + Math.random() * 900000).toString();
-      const hashedOtp = crypto.createHash('sha256').update(otp).digest('hex)');
+      const hashedOtp = crypto.createHash("sha256").update(otp).digest("hex)");
 
       user.resetPassToken = hashedOtp;
       user.resetPassExpires = Date.now() + 15 * 60 * 1000; // otp expires in 15 mins
@@ -95,152 +101,152 @@ const userController = {
       await user.save();
 
       const transporter = nodemailer.createTransport({
-        service: 'gmail',
+        service: "gmail",
         auth: {
           user: process.env.EMAIL_USER,
           pass: process.env.EMAIL_PASS,
-        }
+        },
       });
 
       const mailOptions = {
         from: process.env.EMAIL_USER,
         to: user.email,
-        subject: 'Password Reset OTP',
+        subject: "Password Reset OTP",
         text: `Your OTP is: ${otp}\n\nThis OTP is valid for 15 minutes only!`,
-        html:`
+        html: `
         <h1>Password Reset</h1>
         <p>Your one-time password for password reset is:</p>
         <h2 style="background-color: #f2f2f2; padding: 10px; text-align: center; font-size: 24px;">${otp}</h2>
         <p>This OTP will expire in 15 minutes.</p>
-      `
+      `,
       };
 
       await transporter.sendMail(mailOptions);
 
-
-      res.status(200).json({ message: "Password reset OTP sent to your email" });
+      res
+        .status(200)
+        .json({ message: "Password reset OTP sent to your email" });
     } catch (error) {
       res.status(500).json({ message: error.message });
     }
   },
-//extra method to verify pass-reset OTP (bonus)
-verifyOTP: async (req, res) =>{
-try{
-  const {email, otp, newPassword} = req.body;
-  if(!email || !otp || !newPassword){
-    return res.status(400).json({
-      message: "Please provide email, OTP, and new password"
-    });
-  }
+  //extra method to verify pass-reset OTP (bonus)
+  verifyOTP: async (req, res) => {
+    try {
+      const { email, otp, newPassword } = req.body;
+      if (!email || !otp || !newPassword) {
+        return res.status(400).json({
+          message: "Please provide email, OTP, and new password",
+        });
+      }
 
-  const user = await User.findOne({
-    email,
-    resetPassExpires: { $gt: Date.now() }
-  });
+      const user = await User.findOne({
+        email,
+        resetPassExpires: { $gt: Date.now() },
+      });
 
-  if(!user) {
-    return res.status(400).json({ message: "Invalid or expired OTP" });
-  }
+      if (!user) {
+        return res.status(400).json({ message: "Invalid or expired OTP" });
+      }
 
-  const hashedOtp = crypto.createHash('sha256').update(otp).digest('hex');
-  if(user.resetPassToken !== hashedOtp){
-    return res.status(400).json({ message: "Invalid OTP" });
-  }
+      const hashedOtp = crypto.createHash("sha256").update(otp).digest("hex");
+      if (user.resetPassToken !== hashedOtp) {
+        return res.status(400).json({ message: "Invalid OTP" });
+      }
 
-  //hash + store new pass
-  const hashedPassword = await bcrypt.hash(newPassword, 10);
-  user.password = hashedPassword;
-  user.resetPassToken = undefined;
-  user.resetPassExpires = undefined;
+      //hash + store new pass
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      user.password = hashedPassword;
+      user.resetPassToken = undefined;
+      user.resetPassExpires = undefined;
 
-  await user.save();
-  res.status(200).json({ message: "Password reset successfully" });
-} catch(e){
-  return res.status(500).json({ message: e.message });
-}
-},
-//get all users
-getAllUsers: async(req, res)=> {
-  try{
-    const users = await User.find();
-    return res.status(200).json(users);
-  } catch(e){
-    return res.status(500).json({ message: e.message });
-  }
-},
-//get current user's profile
-getCurrentUser: async(req, res)=> {
-  res.send(req.user);
-},
-//update current user's profile
-updateCurrentUser: async(req, res) => {
-try{
-  const userId = req.user.userId;
-  const {name, email, password, profilePicture} = req.body;
-
-  const updateData = {};
-  if(name) updateData.name = name;
-  if(email) updateData.email = email;
-  if(profilePicture) updateData.profilePicture = profilePicture;
-
-  if(password) {
-    updateData.password = await bcrypt.hash(password, 10);
-  }
-
-  const updatedUser = await User.findByIdAndUpdate(
-      userId,
-      updateData,
-      {new: true}
-  ).select("-password");
-
-  return res.status(200).json({
-    user: updatedUser,
-    message: "Profile updated successfully"
-  });
-} catch(e) {
-  return res.status(500).json({message: e.message});
-}
-},
-//get a certain user's details (using ID)
-getUser: async(req, res)=> {
-  try{
-    const user = await User.findById(req.params.id)
-    return res.status(200).json(user)
-  } catch(e) {
-    return res.status(500).json({ message: e.message })
-  }
-},
-//update a user's role
-updateUserRole: async (req, res) => {
-  try {
-    const { role } = req.body;
-    
-    if (!["Standard User", "Organizer", "System Admin"].includes(role)) {
-      return res.status(400).json({ message: "Invalid role" });
+      await user.save();
+      res.status(200).json({ message: "Password reset successfully" });
+    } catch (e) {
+      return res.status(500).json({ message: e.message });
     }
-
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
-      { role },
-      { new: true }
-    );
-
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
+  },
+  //get all users
+  getAllUsers: async (req, res) => {
+    try {
+      const users = await User.find();
+      return res.status(200).json(users);
+    } catch (e) {
+      return res.status(500).json({ message: e.message });
     }
-    
-    res.status(200).json({
-      message: "User role updated successfully",
-      user
-    });
-  } catch (e) {
-    res.status(500).json({ message: e.message});
-  }
-},
-//delete a certain user (using ID)
-deleteUser: async(req, res) => {
-  try{
-    const user = await userModel.findByIdAndDelete(req.params.id);
+  },
+  //get current user's profile
+  getCurrentUser: async (req, res) => {
+    res.send(req.user);
+  },
+  //get a certain user's details (using ID)
+  getUser: async (req, res) => {
+    try {
+      const user = await User.findById(req.params.id);
+      return res.status(200).json(user);
+    } catch (e) {
+      return res.status(500).json({ message: e.message });
+    }
+  },
+  //update current user's profile
+  updateCurrentUser: async (req, res) => {
+    try {
+      const userId = req.user.userId;
+      const { name, email, password, profilePicture } = req.body;
+
+      const updateData = {};
+      if (name) updateData.name = name;
+      if (email) updateData.email = email;
+      if (profilePicture) updateData.profilePicture = profilePicture;
+
+      if (password) {
+        updateData.password = await bcrypt.hash(password, 10);
+      }
+
+      const updatedUser = await User.findByIdAndUpdate(userId, updateData, {
+        new: true,
+      }).select("-password");
+
+      return res.status(200).json({
+        user: updatedUser,
+        message: "Profile updated successfully",
+      });
+    } catch (e) {
+      return res.status(500).json({ message: e.message });
+    }
+  },
+
+  //update a user's role
+  updateUserRole: async (req, res) => {
+    try {
+      const { role } = req.body;
+
+      if (!["Standard User", "Organizer", "System Admin"].includes(role)) {
+        return res.status(400).json({ message: "Invalid role" });
+      }
+
+      const user = await User.findByIdAndUpdate(
+        req.params.id,
+        { role },
+        { new: true }
+      );
+
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.status(200).json({
+        message: "User role updated successfully",
+        user,
+      });
+    } catch (e) {
+      res.status(500).json({ message: e.message });
+    }
+  },
+  //delete a certain user (using ID)
+  deleteUser: async (req, res) => {
+    try {
+      const user = await userModel.findByIdAndDelete(req.params.id);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
@@ -248,9 +254,10 @@ deleteUser: async(req, res) => {
       if (user.role === "Organizer") {
         await Event.deleteMany({ organizer: userId });
       }
-    return res.status(200).json({user, msg: "User deleted successfully"});
-  } catch (e){
-    return res.status(500).json({ message: e.message });
-  }
-},
-}
+      return res.status(200).json({ user, msg: "User deleted successfully" });
+    } catch (e) {
+      return res.status(500).json({ message: e.message });
+    }
+  },
+};
+export default userController;

@@ -1,5 +1,5 @@
 import express from "express";
-import UserController from "../controllers/userController.js";
+import userController from "../controllers/userController.js";
 import authorizationMiddleware from "../middleware/authorizationMiddleware.js";
 
 const router = express.Router();
@@ -8,49 +8,49 @@ const router = express.Router();
 router.get(
   "/",
   authorizationMiddleware(["System Admin"]),
-  UserController.getAllUsers
+  userController.getAllUsers
 );
 
 // Get current user (Admin and Standard User)
 router.get(
   "/profile",
   authorizationMiddleware(["System Admin", "Standard User"]),
-  UserController.getCurrentUser
+  userController.getCurrentUser
 );
 
 // Update current user (Admin and Standard User)
 router.put(
   "/profile",
   authorizationMiddleware(["System Admin", "Standard User"]),
-  UserController.updateCurrentUser
+  userController.updateCurrentUser
 );
 
 // Get a user by ID (System Admin only)
 router.get(
   "/:id",
   authorizationMiddleware(["System Admin"]),
-  UserController.getUser
+  userController.getUser
 );
 
 // Update a specific user (System Admin only)
 router.put(
   "/:id",
   authorizationMiddleware(["System Admin"]),
-  UserController.updateUser
+  userController.updateCurrentUser
 );
 
 // Update user role (System Admin only)
 router.put(
   "/:id/role",
   authorizationMiddleware(["System Admin"]),
-  UserController.updateUserRole
+  userController.updateUserRole
 );
 
 // Delete a user (System Admin only)
 router.delete(
   "/:id",
   authorizationMiddleware(["System Admin"]),
-  UserController.deleteUser
+  userController.deleteUser
 );
 
 export default router;

@@ -1,25 +1,26 @@
 import express from "express";
-import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import EventRouter from "./routes/Event.js";
 import bookingRoutes from "./routes/Bookings.js";
-import UserRouters from "./routes/users.js";
-import authenticationMiddleware from "./middleware/authenticationMiddleware.js";
+import cookieParser from "cookie-parser";
+import userRoutes from "./routes/users.js";
+import authRouter from "./routes/auth.js";
 dotenv.config();
 const app = express();
 app.use(express.json());
+
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 
+app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/events", EventRouter);
 app.use("/api/v1/bookings", bookingRoutes);
-app.use("/api/v1/users", UserRouters);
+app.use("/api/v1/users", userRoutes);
 
 app.get("/", (req, res) => {
   res.send("Hello from the server!");
 });
-
 const startServer = (port) => {
   try {
     const server = app.listen(port, async () => {
@@ -47,6 +48,5 @@ const startServer = (port) => {
     console.error("Unexpected error:", error);
   }
 };
-
 const PORT = parseInt(process.env.PORT, 10) || 8000;
 startServer(PORT);

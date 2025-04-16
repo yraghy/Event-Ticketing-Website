@@ -1,12 +1,12 @@
+import express from "express";
 import userController from "../controllers/userController.js";
-const express = require("express");
-const router = express.Router();
 
+const router = express.Router();
 // Register a user
-router.post("/register", userController.registerUser);
+router.post("/register", userController.register);
 
 // User login
-router.post("/login", userController.loginUser);
+router.post("/login", userController.login);
 
 // Forget password
 router.put("/forgetPassword", userController.forgetPassword);
