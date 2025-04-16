@@ -4,16 +4,161 @@ const Event = require('/models/EventModel')
 const User =  require('/models/UserModel')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
-// const secretKey = process.env.SECRET_KEY   !!!!!!Add SecretKey in .env!!!!!
+const nodemailer = require('nodemailer')
+const crypto = require('crypto')
+const secretKey = process.env.SECRET_KEY
 
 const userController = {
 
-//register
+  //register
+  register: async (req, res) => {
+    try {
+      const { name, email, password } = req.body;
+
+      // Check if user already exists
+      const existingUser = await User.findOne({ email });
+      if (existingUser) {
+        return res.status(400).json({ message: "User already exists" });
+      }
+
+      // Hash the password
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      // Create a new user
+      const newUser = new User({
+        name,
+        email,
+        password: hashedPassword,
+      });
+
+      await newUser.save();
+      res.status(201).json({ message: "User registered successfully" });
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
 
 //login
+  login: async (req, res) => {
+    try {
+      const { email, password } = req.body;
+
+      // Check if user exists
+      const user = await User.findOne({ email });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Compare passwords
+      const isPasswordValid = await bcrypt.compare(password, user.password);
+      if (!isPasswordValid) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      // Generate JWT token
+      const token = jwt.sign(
+          { user: { id: user._id, role: user.role } },
+          process.env.SECRET_KEY,
+          { expiresIn: "1h" }
+      );
+
+      res.status(200).json({ message: "Login successful", token });
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
 
 //forget password
+  forgetPassword: async (req, res) => {
+    try {
+      const { email } = req.body;
 
+      // Check if user exists
+      const user = await User.findOne({ email });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Generate a reset token
+      // const resetToken = jwt.sign(
+      //     { userId: user._id },
+      //     process.env.SECRET_KEY,
+      //     { expiresIn: "15m" }
+      // );
+
+      const otp = Math.floor(100000 + Math.random() * 900000).toString();
+      const hashedOtp = crypto.createHash('sha256').update(otp).digest('hex)');
+
+      user.resetPassToken = hashedOtp;
+      user.resetPassExpires = Date.now() + 15 * 60 * 1000; // otp expires in 15 mins
+
+      await user.save();
+
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+          user: process.env.EMAIL_USER,
+          pass: process.env.EMAIL_PASS,
+        }
+      });
+
+      const mailOptions = {
+        from: process.env.EMAIL_USER,
+        to: user.email,
+        subject: 'Password Reset OTP',
+        text: `Your OTP is: ${otp}\n\nThis OTP is valid for 15 minutes only!`,
+        html:`
+        <h1>Password Reset</h1>
+        <p>Your one-time password for password reset is:</p>
+        <h2 style="background-color: #f2f2f2; padding: 10px; text-align: center; font-size: 24px;">${otp}</h2>
+        <p>This OTP will expire in 15 minutes.</p>
+      `
+      };
+
+      await transporter.sendMail(mailOptions);
+
+
+      res.status(200).json({ message: "Password reset OTP sent to your email" });
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+//extra method to verify pass-reset OTP (bonus)
+verifyOTP: async (req, res) =>{
+try{
+  const {email, otp, newPassword} = req.body;
+  if(!email || !otp || !newPassword){
+    return res.status(400).json({
+      message: "Please provide email, OTP, and new password"
+    });
+  }
+
+  const user = await User.findOne({
+    email,
+    resetPassExpires: { $gt: Date.now() }
+  });
+
+  if(!user) {
+    return res.status(400).json({ message: "Invalid or expired OTP" });
+  }
+
+  const hashedOtp = crypto.createHash('sha256').update(otp).digest('hex');
+  if(user.resetPassToken !== hashedOtp){
+    return res.status(400).json({ message: "Invalid OTP" });
+  }
+
+  //hash + store new pass
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+  user.password = hashedPassword;
+  user.resetPassToken = undefined;
+  user.resetPassExpires = undefined;
+
+  await user.save();
+  res.status(200).json({ message: "Password reset successfully" });
+} catch(e){
+  return res.status(500).json({ message: e.message });
+}
+},
 //get all users
 getAllUsers: async(req, res)=> {
   try{
@@ -28,7 +173,34 @@ getCurrentUser: async(req, res)=> {
   res.send(req.user);
 },
 //update current user's profile
+updateCurrentUser: async(req, res) => {
+try{
+  const userId = req.user.userId;
+  const {name, email, password, profilePicture} = req.body;
 
+  const updateData = {};
+  if(name) updateData.name = name;
+  if(email) updateData.email = email;
+  if(profilePicture) updateData.profilePicture = profilePicture;
+
+  if(password) {
+    updateData.password = await bcrypt.hash(password, 10);
+  }
+
+  const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      updateData,
+      {new: true}
+  ).select("-password");
+
+  return res.status(200).json({
+    user: updatedUser,
+    message: "Profile updated successfully"
+  });
+} catch(e) {
+  return res.status(500).json({message: e.message});
+}
+},
 //get a certain user's details (using ID)
 getUser: async(req, res)=> {
   try{
@@ -36,30 +208,6 @@ getUser: async(req, res)=> {
     return res.status(200).json(user)
   } catch(e) {
     return res.status(500).json({ message: e.message })
-  }
-},
-//update a cerain user's profile (using ID)
-updateUser: async(req, res)=> {
-  try{
-    const { name, email, role, profilePicture } = req.body;
-    const updateData = {};
-    if (name) updateData.name = name;
-    if (email) updateData.email = email;
-    if (role) {
-      if (!["Standard User", "Organizer", "System Admin"].includes(role)) {
-        return res.status(400).json({ message: "Invalid role" });
-      }
-      updateData.role = role;
-    }
-    if (profilePicture) updateData.profilePicture = profilePicture;
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
-      {name: req.body.name},
-      {new: true}
-    );
-    return res.status(200).json({user, msg: "User updated successfully"});
-  } catch (e) {
-    return res.status(500).json({ message: e.message });
   }
 },
 //update a user's role
