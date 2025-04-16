@@ -1,7 +1,9 @@
-const express = require('express');
+// backend/routes/Bookings.js
+import express from 'express';
+import BookingController from '../controllers/BookingController.js';
+import authorizationMiddleware from '../middleware/authorizationMiddleware.js';
+
 const router = express.Router();
-const BookingController = require('../controllers/BookingController');
-const authorizationMiddleware = require('../middleware/authorizationMiddleware');
 
 // Book tickets (Standard Users only)
 router.post(
@@ -31,4 +33,4 @@ router.get(
     BookingController.getUserBookings
 );
 
-module.exports = router;
+export default router;

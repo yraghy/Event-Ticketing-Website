@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import EventRouter from "./routes/Event.js";
 
+
 dotenv.config();
 
 const app = express();
@@ -10,7 +11,7 @@ app.use(express.json());
 
 app.use("/api/v1/events", EventRouter);
 
-const bookingRoutes = require('./routes/Bookings.js');
+import bookingRoutes from "./routes/Bookings.js";
 app.use('/api/v1/bookings', bookingRoutes);
 
 app.get("/", (req, res) => {
