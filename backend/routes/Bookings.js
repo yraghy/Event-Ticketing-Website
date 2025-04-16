@@ -3,32 +3,32 @@ const router = express.Router();
 const BookingController = require('../controllers/BookingController');
 const authorizationMiddleware = require('../middleware/authorizationMiddleware');
 
-// Book tickets (standard users only)
+// Book tickets (Standard Users only)
 router.post(
-  '/',
-  authorizationMiddleware(['user']),
-  BookingController.createBooking
+    '/',
+    authorizationMiddleware(['Standard User']),
+    BookingController.createBooking
 );
 
 // Get booking details
 router.get(
-  '/:id',
-  authorizationMiddleware(['admin', 'user']),
-  BookingController.getBookingById
+    '/:id',
+    authorizationMiddleware(['System Admin', 'Standard User']),
+    BookingController.getBookingById
 );
 
 // Cancel booking
 router.delete(
-  '/:id',
-  authorizationMiddleware(['admin', 'user']),
-  BookingController.cancelBooking
+    '/:id',
+    authorizationMiddleware(['System Admin', 'Standard User']),
+    BookingController.cancelBooking
 );
 
 // Get all bookings for current user
 router.get(
-  '/user/me',
-  authorizationMiddleware(['admin', 'user']),
-  BookingController.getUserBookings
+    '/user/me',
+    authorizationMiddleware(['System Admin', 'Standard User']),
+    BookingController.getUserBookings
 );
 
 module.exports = router;
