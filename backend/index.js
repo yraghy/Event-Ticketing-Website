@@ -24,6 +24,7 @@ app.use("/api/v1/users", userRoutes);
 app.get("/", (req, res) => {
   res.send("Hello from the server!");
 });
+
 const startServer = (port) => {
   try {
     const server = app.listen(port, async () => {

@@ -243,9 +243,16 @@ const userController = {
         updateData.password = await bcrypt.hash(password, 10);
       }
 
-      const updatedUser = await User.findByIdAndUpdate(userId, updateData, {
-        new: true,
-      }).select("-password");
+      // Use userModel instead of User
+      const updatedUser = await userModel
+        .findByIdAndUpdate(userId, updateData, {
+          new: true,
+        })
+        .select("-password");
+
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
 
       return res.status(200).json({
         user: updatedUser,
@@ -255,18 +262,20 @@ const userController = {
       return res.status(500).json({ message: e.message });
     }
   },
-
   //update a user's role
   updateUserRole: async (req, res) => {
     try {
-      const { role } = req.body;
+      const { id } = req.params;
+      const { role } = req.body; // Extract role from req.body
 
+      // Validate the role
       if (!["Standard User", "Organizer", "System Admin"].includes(role)) {
         return res.status(400).json({ message: "Invalid role" });
       }
 
-      const user = await User.findByIdAndUpdate(
-        req.params.id,
+      // Find and update the user's role
+      const user = await userModel.findByIdAndUpdate(
+        id, // Use the id from req.params
         { role },
         { new: true }
       );
@@ -290,9 +299,9 @@ const userController = {
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
-      await Booking.deleteMany({ user: userId });
+      await Booking.deleteMany({ user: user._id });
       if (user.role === "Organizer") {
-        await Event.deleteMany({ organizer: userId });
+        await Event.deleteMany({ organizer: user._id });
       }
       return res.status(200).json({ user, msg: "User deleted successfully" });
     } catch (e) {

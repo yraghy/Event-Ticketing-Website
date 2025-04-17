@@ -14,8 +14,14 @@ router.get(
 // Get current user (Admin and Standard User)
 router.get(
   "/profile",
-  authorizationMiddleware(["System Admin", "Standard User"]),
+  authorizationMiddleware(["Standard User", "System Admin"]),
   userController.getCurrentUser
+);
+// Get a user by ID (System Admin only)
+router.get(
+  "/:id",
+  authorizationMiddleware(["System Admin"]),
+  userController.getUser
 );
 
 // Update current user (Admin and Standard User)
@@ -23,13 +29,6 @@ router.put(
   "/profile",
   authorizationMiddleware(["System Admin", "Standard User"]),
   userController.updateCurrentUser
-);
-
-// Get a user by ID (System Admin only)
-router.get(
-  "/:id",
-  authorizationMiddleware(["System Admin"]),
-  userController.getUser
 );
 
 // Update a specific user (System Admin only)
@@ -41,7 +40,7 @@ router.put(
 
 // Update user role (System Admin only)
 router.put(
-  "/:id/role",
+  "/:id",
   authorizationMiddleware(["System Admin"]),
   userController.updateUserRole
 );
