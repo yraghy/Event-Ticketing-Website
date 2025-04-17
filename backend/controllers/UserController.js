@@ -1,17 +1,20 @@
 import Booking from "../models/BookingModel.js";
 import Event from "../models/EventModel.js";
-import User from "../models/UserModel.js";
+import userModel from "../models/UserModel.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
 import crypto from "crypto";
+import Session from "../models/sessionModel.js";
+import dotenv from "dotenv";
+dotenv.config();
 
 const secretKey = process.env.SECRET_KEY;
 
 const userController = {
   register: async (req, res) => {
     try {
-      let { name, email, password } = req.body;
+      let { name, email, password, role } = req.body;
 
       // Validate input
       if (!name || !email || !password) {
@@ -24,6 +27,12 @@ const userController = {
       name = name.trim();
       email = email.trim();
       password = password.trim();
+
+      // Validate role (optional)
+      const validRoles = ["Standard User", "Organizer", "System Admin"];
+      if (role && !validRoles.includes(role)) {
+        return res.status(400).json({ message: "Invalid role specified" });
+      }
 
       // Check if user already exists
       const existingUser = await User.findOne({ email });
@@ -39,6 +48,7 @@ const userController = {
         name,
         email,
         password: hashedPassword,
+        role: role || "Standard User", // Default to "Standard User" if no role is provided
       });
 
       await newUser.save();
@@ -53,28 +63,52 @@ const userController = {
     try {
       const { email, password } = req.body;
 
-      // Check if user exists
-      const user = await User.findOne({ email });
+      if (!email || !password) {
+        return res
+          .status(400)
+          .json({ message: "Email and password are required" });
+      }
+
+      // Find the user by email
+      const user = await userModel.findOne({ email });
       if (!user) {
-        return res.status(404).json({ message: "User not found" });
+        return res.status(404).json({ message: "Email not found" });
       }
 
-      // Compare passwords
-      const isPasswordValid = await bcrypt.compare(password, user.password);
-      if (!isPasswordValid) {
-        return res.status(401).json({ message: "Invalid credentials" });
+      // Check if the password is correct
+      const passwordMatch = await bcrypt.compare(password, user.password);
+      if (!passwordMatch) {
+        return res.status(401).json({ message: "Incorrect password" });
       }
 
-      // Generate JWT token
+      // Generate a JWT token
       const token = jwt.sign(
-        { user: { id: user._id, role: user.role } },
-        process.env.SECRET_KEY,
-        { expiresIn: "1h" }
+        { user: { userId: user._id, role: user.role } },
+        secretKey,
+        { expiresIn: "3h" }
       );
 
-      res.status(200).json({ message: "Login successful", token });
+      const expiresAt = new Date(Date.now() + 1800000); // 30 minutes
+      const newSession = new Session({
+        userId: user._id,
+        token,
+        expiresAt,
+      });
+
+      await newSession.save();
+
+      return res
+        .cookie("token", token, {
+          expires: expiresAt,
+          httpOnly: true,
+          sameSite: "none",
+          secure: true, // Use secure cookies in production
+        })
+        .status(200)
+        .json({ message: "Login successfully", user });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      console.error("Error logging in:", error);
+      res.status(500).json({ message: "Server error" });
     }
   },
 
@@ -173,7 +207,7 @@ const userController = {
   //get all users
   getAllUsers: async (req, res) => {
     try {
-      const users = await User.find();
+      const users = await userModel.find();
       return res.status(200).json(users);
     } catch (e) {
       return res.status(500).json({ message: e.message });
@@ -186,7 +220,7 @@ const userController = {
   //get a certain user's details (using ID)
   getUser: async (req, res) => {
     try {
-      const user = await User.findById(req.params.id);
+      const user = await userModel.findById(req.params.id);
       return res.status(200).json(user);
     } catch (e) {
       return res.status(500).json({ message: e.message });
@@ -195,7 +229,7 @@ const userController = {
   //update current user's profile
   updateCurrentUser: async (req, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.userId; // Get the user ID from the request object
       const { name, email, password, profilePicture } = req.body;
 
       const updateData = {};
