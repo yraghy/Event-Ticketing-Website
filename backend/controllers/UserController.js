@@ -35,7 +35,7 @@ const userController = {
       }
 
       // Check if user already exists
-      const existingUser = await User.findOne({ email });
+      const existingUser = await userModel.findOne({ email }); // Use userModel here
       if (existingUser) {
         return res.status(400).json({ message: "User already exists" });
       }
@@ -44,7 +44,8 @@ const userController = {
       const hashedPassword = await bcrypt.hash(password, 10);
 
       // Create a new user
-      const newUser = new User({
+      const newUser = new userModel({
+        // Use userModel here
         name,
         email,
         password: hashedPassword,
@@ -88,7 +89,7 @@ const userController = {
         { expiresIn: "3h" }
       );
 
-      const expiresAt = new Date(Date.now() + 1800000); // 30 minutes
+      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 30 minutes
       const newSession = new Session({
         userId: user._id,
         token,
@@ -105,7 +106,7 @@ const userController = {
           secure: true, // Use secure cookies in production
         })
         .status(200)
-        .json({ message: "Login successfully", user });
+        .json({ message: "Login successfully", user, token });
     } catch (error) {
       console.error("Error logging in:", error);
       res.status(500).json({ message: "Server error" });
@@ -204,10 +205,11 @@ const userController = {
       return res.status(500).json({ message: e.message });
     }
   },
+
   //get all users
   getAllUsers: async (req, res) => {
     try {
-      const users = await userModel.find();
+      const users = await userModel.find({});
       return res.status(200).json(users);
     } catch (e) {
       return res.status(500).json({ message: e.message });

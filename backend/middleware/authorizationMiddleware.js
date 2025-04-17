@@ -1,22 +1,8 @@
-import jwt from "jsonwebtoken";
-
-const authorizationMiddleware = (roles) => (req, res, next) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({ message: "No token provided" });
-  }
-
-  const token = authHeader.split(" ")[1];
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    if (!roles.includes(decoded.role)) {
-      return res.status(403).json({ message: "Access denied" });
-    }
-    req.user = decoded; // Attach user info to the request
+export default function authorizationMiddleware(roles) {
+  return (req, res, next) => {
+    const userRole = req.user.role;
+    if (!roles.includes(userRole))
+      return res.status(403).json("unauthorized access");
     next();
-  } catch (error) {
-    res.status(401).json({ message: "Invalid token" });
-  }
-};
-
-export default authorizationMiddleware;
+  };
+}

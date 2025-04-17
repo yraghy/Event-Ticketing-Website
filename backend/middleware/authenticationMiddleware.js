@@ -15,7 +15,7 @@ const authenticationMiddleware = (req, res, next) => {
 
   jwt.verify(token, secretKey, (error, decoded) => {
     if (error) {
-      return res.status(403).json({ message: "Invalid token" });
+      return res.status(403).json({ message: "Invalid tokenv" });
     }
 
     req.user = decoded.user;

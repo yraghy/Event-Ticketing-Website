@@ -1,5 +1,5 @@
 import express from "express";
-import userController from "../controllers/userController.js";
+import userController from "../controllers/UserController.js";
 import authorizationMiddleware from "../middleware/authorizationMiddleware.js";
 
 const router = express.Router();
