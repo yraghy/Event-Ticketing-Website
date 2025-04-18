@@ -22,3 +22,8 @@ const UserVerificationSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+const UserVerification = mongoose.model(
+  "UserVerification",
+  UserVerificationSchema
+);
+export default UserVerification;

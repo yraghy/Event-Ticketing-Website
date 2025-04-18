@@ -8,6 +8,7 @@ import crypto from "crypto";
 import Session from "../models/sessionModel.js";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
+import UserVerification from "../models/UserVerificationModel.js";
 dotenv.config();
 
 const secretKey = process.env.SECRET_KEY;
@@ -170,43 +171,6 @@ const userController = {
       res.status(500).json({ message: error.message });
     }
   },
-  //extra method to verify pass-reset OTP (bonus)
-  verifyOTP: async (req, res) => {
-    try {
-      const { email, otp, newPassword } = req.body;
-      if (!email || !otp || !newPassword) {
-        return res.status(400).json({
-          message: "Please provide email, OTP, and new password",
-        });
-      }
-
-      const user = await User.findOne({
-        email,
-        resetPassExpires: { $gt: Date.now() },
-      });
-
-      if (!user) {
-        return res.status(400).json({ message: "Invalid or expired OTP" });
-      }
-
-      const hashedOtp = crypto.createHash("sha256").update(otp).digest("hex");
-      if (user.resetPassToken !== hashedOtp) {
-        return res.status(400).json({ message: "Invalid OTP" });
-      }
-
-      //hash + store new pass
-      const hashedPassword = await bcrypt.hash(newPassword, 10);
-      user.password = hashedPassword;
-      user.resetPassToken = undefined;
-      user.resetPassExpires = undefined;
-
-      await user.save();
-      res.status(200).json({ message: "Password reset successfully" });
-    } catch (e) {
-      return res.status(500).json({ message: e.message });
-    }
-  },
-
   //get all users
   getAllUsers: async (req, res) => {
     try {
