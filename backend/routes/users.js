@@ -40,7 +40,7 @@ router.put(
 
 // Update user role (System Admin only)
 router.put(
-  "/:id",
+  "/:id/role",
   authorizationMiddleware(["System Admin"]),
   userController.updateUserRole
 );

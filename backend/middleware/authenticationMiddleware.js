@@ -1,10 +1,11 @@
 import jwt from "jsonwebtoken";
-
+import dotenv from "dotenv";
+dotenv.config();
 const secretKey = process.env.SECRET_KEY;
 
 const authenticationMiddleware = (req, res, next) => {
   const cookie = req.cookies;
-
+  console.log("inside auth middleware");
   if (!cookie) {
     return res.status(401).json({ message: "No Cookie provided" });
   }

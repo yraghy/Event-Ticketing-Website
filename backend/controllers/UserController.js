@@ -7,6 +7,7 @@ import nodemailer from "nodemailer";
 import crypto from "crypto";
 import Session from "../models/sessionModel.js";
 import dotenv from "dotenv";
+import mongoose from "mongoose";
 dotenv.config();
 
 const secretKey = process.env.SECRET_KEY;
@@ -265,31 +266,48 @@ const userController = {
   //update a user's role
   updateUserRole: async (req, res) => {
     try {
-      const { id } = req.params;
-      const { role } = req.body; // Extract role from req.body
+      const { id } = req.params; // Get user ID from the request parameters
+      const { role } = req.body; // Get the new role from the request body
 
-      // Validate the role
-      if (!["Standard User", "Organizer", "System Admin"].includes(role)) {
-        return res.status(400).json({ message: "Invalid role" });
+      // Check if the requester is an admin
+      if (req.user.role !== "System Admin") {
+        return res.status(403).json({ message: "Access denied. Admins only." });
       }
 
-      // Find and update the user's role
-      const user = await userModel.findByIdAndUpdate(
-        id, // Use the id from req.params
-        { role },
-        { new: true }
-      );
+      // Validate the ID
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({ message: "Invalid user ID" });
+      }
 
+      // Validate the role
+      if (!role) {
+        return res.status(400).json({ message: "Role is required" });
+      }
+
+      const validRoles = ["Standard User", "Organizer", "System Admin"];
+      if (!validRoles.includes(role)) {
+        return res.status(400).json({ message: "Invalid role specified" });
+      }
+
+      // Find the user by ID
+      const user = await userModel.findById(id);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
 
-      res.status(200).json({
-        message: "User role updated successfully",
-        user,
-      });
-    } catch (e) {
-      res.status(500).json({ message: e.message });
+      // Check if the role is already assigned
+      if (user.role === role) {
+        return res.status(400).json({ message: "User already has this role" });
+      }
+
+      // Update the user's role
+      user.role = role;
+      await user.save();
+
+      res.status(200).json({ message: "User role updated successfully", user });
+    } catch (error) {
+      console.error("Error updating user role:", error);
+      res.status(500).json({ message: "Internal server error", error });
     }
   },
   //delete a certain user (using ID)
