@@ -1,5 +1,4 @@
-const mongoose = require("mongoose");
-
+import mongoose from "mongoose";
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -16,7 +15,6 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: true,
-      unique: true,
     },
     profilePicture: {
       type: String,
@@ -27,10 +25,13 @@ const userSchema = new mongoose.Schema(
       enum: ["Standard User", "Organizer", "System Admin"],
       default: "Standard User",
     },
+    isVerified: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );
-
 const User = mongoose.model("User", userSchema);
 
-module.exports = User;
+export default User;

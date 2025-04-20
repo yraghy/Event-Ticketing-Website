@@ -1,37 +1,55 @@
 import express from "express";
-import UserController from "../controllers/userController.js";
+import userController from "../controllers/UserController.js";
 import authorizationMiddleware from "../middleware/authorizationMiddleware.js";
 
 const router = express.Router();
 
-// Register a user
-router.post("/register", UserController.registerUser);
-
-// User login
-router.post("/login", UserController.loginUser);
-
-// Forget password
-router.put("/forgetPassword", UserController.forgetPassword);
-
 // Get all users (System Admin only)
-router.get("/", authorizationMiddleware(["System Admin"]), UserController.getAllUsers);
+router.get(
+  "/",
+  authorizationMiddleware(["System Admin"]),
+  userController.getAllUsers
+);
 
 // Get current user (Admin and Standard User)
-router.get("/profile", authorizationMiddleware(["System Admin", "Standard User"]), UserController.getCurrentUser);
+router.get(
+  "/profile",
+  authorizationMiddleware(["Standard User", "System Admin"]),
+  userController.getCurrentUser
+);
+// Get a user by ID (System Admin only)
+router.get(
+  "/:id",
+  authorizationMiddleware(["System Admin"]),
+  userController.getUser
+);
 
 // Update current user (Admin and Standard User)
-router.put("/profile", authorizationMiddleware(["System Admin", "Standard User"]), UserController.updateCurrentUser);
-
-// Get a user by ID (System Admin only)
-router.get("/:id", authorizationMiddleware(["System Admin"]), UserController.getUser);
+router.put(
+  "/profile",
+  authorizationMiddleware(["System Admin", "Standard User"]),
+  userController.updateCurrentUser
+);
 
 // Update a specific user (System Admin only)
-router.put("/:id", authorizationMiddleware(["System Admin"]), UserController.updateUser);
+router.put(
+  "/:id",
+  authorizationMiddleware(["System Admin"]),
+  userController.updateCurrentUser
+);
 
 // Update user role (System Admin only)
-router.put("/:id/role", authorizationMiddleware(["System Admin"]), UserController.updateUserRole);
+router.put(
+  "/:id",
+  authorizationMiddleware(["System Admin"]),
+  userController.updateUserRole
+);
 
 // Delete a user (System Admin only)
-router.delete("/:id", authorizationMiddleware(["System Admin"]), UserController.deleteUser);
+router.delete(
+  "/:id",
+  authorizationMiddleware(["System Admin"]),
+  userController.deleteUser
+);
 
 export default router;

@@ -15,12 +15,18 @@ const EventController = {
         category,
       } = req.body;
 
+      // Validate if the organizer exists
+      const organizer = await UserModel.findById(organizerId);
+      if (!organizer) {
+        return res.status(404).json({ message: "Organizer not found" });
+      }
+
       const newEvent = new EventModel({
         title,
         description,
         date,
         location,
-        organizer: organizerId,
+        organizer: organizerId, // Reference to the organizer
         ticketPricing,
         totalTickets,
         remainingTickets,
