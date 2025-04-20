@@ -77,7 +77,7 @@ const BookingController = {
       }
 
       // Ensure user can only access their own bookings (unless admin)
-      if (booking.user._id.toString() !== req.user.id && req.user.role !== 'System Admin') {
+      if (booking.user._id.toString() !== req.user.userId && req.user.role !== 'System Admin') {
         return res.status(403).json({ message: 'Unauthorized to access this booking' });
       }
 
@@ -86,7 +86,6 @@ const BookingController = {
       res.status(500).json({ message: 'Error fetching booking', error: error.message });
     }
   },
-
   // Get all bookings for current user
   getUserBookings: async (req, res) => {
     try {
