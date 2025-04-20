@@ -107,7 +107,7 @@ const BookingController = {
 
     try {
       const { id } = req.params;
-      const userId = req.user.id;
+      const userId = req.user.userId;
 
       // Find booking
       const booking = await Booking.findById(id).session(session);
@@ -150,7 +150,6 @@ const BookingController = {
       session.endSession();
       res.status(500).json({ message: 'Error canceling booking', error: error.message });
     }
-  }
-};
+  }};
 
 module.exports = BookingController;
