@@ -8,7 +8,6 @@ import crypto from "crypto";
 import Session from "../models/sessionModel.js";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
-import UserVerification from "../models/UserVerificationModel.js";
 dotenv.config();
 
 const secretKey = process.env.SECRET_KEY;

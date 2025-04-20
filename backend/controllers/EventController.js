@@ -1,5 +1,5 @@
 import EventModel from "../models/EventModel.js";
-
+import UserModel from "../models/UserModel.js";
 const EventController = {
   CreateEvent: async (req, res) => {
     try {
