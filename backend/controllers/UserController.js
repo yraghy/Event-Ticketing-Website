@@ -289,5 +289,23 @@ const userController = {
       return res.status(500).json({ message: e.message });
     }
   },
+  getCurrentUserBookings: async (req, res) => {
+    try {
+      const userId = req.user.userId; // Get the user ID from the request object
+      const bookings = await Booking.find({ user: userId }).populate("event");
+      return res.status(200).json(bookings);
+    } catch (error) {
+      return res.status(500).json({ message: error.message });
+    }
+  },
+  getCurrentUserEvents: async (req, res) => {
+    try {
+      const userId = req.user.userId; // Get the user ID from the request object
+      const events = await Event.find({ organizer: userId });
+      return res.status(200).json(events);
+    } catch (error) {
+      return res.status(500).json({ message: error.message });
+    }
+  },
 };
 export default userController;
