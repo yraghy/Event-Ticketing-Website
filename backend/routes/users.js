@@ -52,4 +52,24 @@ router.delete(
   userController.deleteUser
 );
 
+// Get current user's bookings (Standard User only)
+router.get(
+  "/bookings",
+  authorizationMiddleware(["Standard User"]),
+  userController.getCurrentUserBookings
+);
+
+// Get current user's events (Event Organizer only)
+router.get(
+  "/events",
+  authorizationMiddleware(["Organizer"]),
+  userController.getCurrentUserEvents
+);
+
+// Get analytics for current user's events (Event Organizer only)
+router.get(
+  "/events/analytics",
+  authorizationMiddleware(["Organizer"]),
+  userController.getCurrentUserEventAnalytics
+);
 export default router;

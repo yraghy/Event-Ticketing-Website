@@ -8,7 +8,6 @@ import crypto from "crypto";
 import Session from "../models/sessionModel.js";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
-import UserVerification from "../models/UserVerificationModel.js";
 dotenv.config();
 
 const secretKey = process.env.SECRET_KEY;
@@ -288,6 +287,48 @@ const userController = {
       return res.status(200).json({ user, msg: "User deleted successfully" });
     } catch (e) {
       return res.status(500).json({ message: e.message });
+    }
+  },
+  getCurrentUserBookings: async (req, res) => {
+    try {
+      const userId = req.user.userId; // Get the user ID from the request object
+      const bookings = await Booking.find({ user: userId }).populate("event");
+      return res.status(200).json(bookings);
+    } catch (error) {
+      return res.status(500).json({ message: error.message });
+    }
+  },
+  getCurrentUserEvents: async (req, res) => {
+    try {
+      const userId = req.user.userId; // Get the user ID from the request object
+      const events = await Event.find({ organizer: userId });
+      return res.status(200).json(events);
+    } catch (error) {
+      return res.status(500).json({ message: error.message });
+    }
+  },
+  // Get analytics for current user's events (for Event Organizer)
+  getCurrentUserEventAnalytics: async (req, res) => {
+    try {
+      const userId = req.user.userId; // Get the user ID from the request object
+      const events = await Event.find({ organizer: userId });
+
+      const analytics = await Promise.all(
+        events.map(async (event) => {
+          const bookingsCount = await Booking.countDocuments({
+            event: event._id,
+          });
+          return {
+            eventId: event._id,
+            eventName: event.name,
+            bookingsCount,
+          };
+        })
+      );
+
+      return res.status(200).json(analytics);
+    } catch (error) {
+      return res.status(500).json({ message: error.message });
     }
   },
 };
