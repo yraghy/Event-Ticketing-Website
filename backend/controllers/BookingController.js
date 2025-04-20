@@ -1,6 +1,6 @@
-import Booking from '../models/BookingModel.js';
-import Event from '../models/EventModel.js';
-import mongoose from 'mongoose';
+const Booking = require('../models/BookingModel');
+const Event = require('../models/EventModel');
+const mongoose = require('mongoose');
 
 const BookingController = {
   // Book event tickets
@@ -10,7 +10,7 @@ const BookingController = {
 
     try {
       const { eventId, numberOfTickets } = req.body;
-      const userId = req.user.id; // Assuming user ID is available from auth middleware
+      const userId = req.user.userId; // Assuming user ID is available from auth middleware
 
       // Validate number of tickets
       if (numberOfTickets < 1) {
@@ -154,4 +154,4 @@ const BookingController = {
   }
 };
 
-export default BookingController;
+module.exports = BookingController;
