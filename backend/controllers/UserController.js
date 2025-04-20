@@ -307,5 +307,29 @@ const userController = {
       return res.status(500).json({ message: error.message });
     }
   },
+  // Get analytics for current user's events (for Event Organizer)
+  getCurrentUserEventAnalytics: async (req, res) => {
+    try {
+      const userId = req.user.userId; // Get the user ID from the request object
+      const events = await Event.find({ organizer: userId });
+
+      const analytics = await Promise.all(
+        events.map(async (event) => {
+          const bookingsCount = await Booking.countDocuments({
+            event: event._id,
+          });
+          return {
+            eventId: event._id,
+            eventName: event.name,
+            bookingsCount,
+          };
+        })
+      );
+
+      return res.status(200).json(analytics);
+    } catch (error) {
+      return res.status(500).json({ message: error.message });
+    }
+  },
 };
 export default userController;
