@@ -1,6 +1,7 @@
-const Booking = require('../models/BookingModel');
-const Event = require('../models/EventModel');
-const mongoose = require('mongoose');
+import Booking from '../models/BookingModel.js';
+import Event from '../models/EventModel.js';
+import mongoose from 'mongoose';
+
 
 const BookingController = {
   // Book event tickets
@@ -152,4 +153,4 @@ const BookingController = {
     }
   }};
 
-module.exports = BookingController;
+export default BookingController;
