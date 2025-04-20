@@ -89,7 +89,7 @@ const BookingController = {
   // Get all bookings for current user
   getUserBookings: async (req, res) => {
     try {
-      const userId = req.user.id;
+      const userId = req.user.userId;
       const bookings = await Booking.find({ user: userId })
           .populate('event', 'title date location')
           .sort({ timestamp: -1 });
