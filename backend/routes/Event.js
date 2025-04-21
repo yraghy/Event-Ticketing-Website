@@ -9,6 +9,9 @@ router.post(
   authorizationMiddleware(["Organizer"]),
   EventController.CreateEvent
 );
+// Get list of all events (Public)
+router.get("/", EventController.GetAllEvents);
+
 router.get("/", EventController.GetApprovedEvents);
 
 // Get list of all events (Admin only)
@@ -17,9 +20,6 @@ router.get(
   authorizationMiddleware(["System Admin"]),
   EventController.GetAllEventsAdmin
 );
-
-// Get list of all events (Public)
-router.get("/", EventController.GetAllEvents);
 
 // Get details of a single event (Public)
 router.get("/:id", EventController.GetEventById);
