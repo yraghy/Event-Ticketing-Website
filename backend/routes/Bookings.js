@@ -8,21 +8,21 @@ const router = express.Router();
 // Book tickets (Standard Users only)
 router.post(
   "/",
-  authorizationMiddleware(["Standard User", "System Admin"]),
+  authorizationMiddleware(["Standard User"]),
   BookingController.createBooking
 );
 
 // Get booking details
 router.get(
   "/:id",
-  authorizationMiddleware(["System Admin", "Standard User"]),
+  authorizationMiddleware(["Standard User"]),
   BookingController.getBookingById
 );
 
 // Cancel booking
 router.delete(
   "/:id",
-  authorizationMiddleware(["System Admin", "Standard User"]),
+  authorizationMiddleware(["Standard User"]),
   BookingController.cancelBooking
 );
 
