@@ -26,7 +26,7 @@ router.delete(
     BookingController.cancelBooking
 );
 
-// Get all bookings for current user
+// Get all bookings for current user      !!!!!!!!!!!!!This should be in users.js; its route is api/v1/users/bookings!!!!!!!!!!!!!!!!!!!
 router.get(
     '/user/me',
     authorizationMiddleware(['System Admin', 'Standard User']),

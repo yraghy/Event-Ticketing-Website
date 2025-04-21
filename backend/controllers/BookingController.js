@@ -2,6 +2,7 @@ import Booking from '../models/BookingModel.js';
 import Event from '../models/EventModel.js';
 import mongoose from 'mongoose';
 
+
 const BookingController = {
   // Book event tickets
   createBooking: async (req, res) => {
@@ -10,7 +11,7 @@ const BookingController = {
 
     try {
       const { eventId, numberOfTickets } = req.body;
-      const userId = req.user.id; // Assuming user ID is available from auth middleware
+      const userId = req.user.userId; // Assuming user ID is available from auth middleware
 
       // Validate number of tickets
       if (numberOfTickets < 1) {
@@ -77,7 +78,7 @@ const BookingController = {
       }
 
       // Ensure user can only access their own bookings (unless admin)
-      if (booking.user._id.toString() !== req.user.id && req.user.role !== 'System Admin') {
+      if (booking.user._id.toString() !== req.user.userId && req.user.role !== 'System Admin') {
         return res.status(403).json({ message: 'Unauthorized to access this booking' });
       }
 
@@ -86,11 +87,10 @@ const BookingController = {
       res.status(500).json({ message: 'Error fetching booking', error: error.message });
     }
   },
-
   // Get all bookings for current user
   getUserBookings: async (req, res) => {
     try {
-      const userId = req.user.id;
+      const userId = req.user.userId;
       const bookings = await Booking.find({ user: userId })
           .populate('event', 'title date location')
           .sort({ timestamp: -1 });
@@ -108,7 +108,7 @@ const BookingController = {
 
     try {
       const { id } = req.params;
-      const userId = req.user.id;
+      const userId = req.user.userId;
 
       // Find booking
       const booking = await Booking.findById(id).session(session);
@@ -151,7 +151,6 @@ const BookingController = {
       session.endSession();
       res.status(500).json({ message: 'Error canceling booking', error: error.message });
     }
-  }
-};
+  }};
 
 export default BookingController;
