@@ -10,8 +10,18 @@ router.post(
   EventController.CreateEvent
 );
 
-// Get list of all events (Public)
-router.get("/", EventController.GetAllEvents);
+// Get list of all approved events (Public)
+router.get("/approved", EventController.GetAllApprovedEvents);
+
+// Get list of all events regardless of approval status (Admin & Organizer only)
+router.get(
+  "/all",
+  authorizationMiddleware(["Organizer", "System Admin"]),
+  EventController.GetAllEvents
+);
+
+// Default route now returns only approved events
+router.get("/", EventController.GetAllApprovedEvents);
 
 // Get details of a single event (Public)
 router.get("/:id", EventController.GetEventById);
