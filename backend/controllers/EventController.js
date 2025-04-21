@@ -39,6 +39,15 @@ const EventController = {
       res.status(500).json({ message: "Error creating event", error });
     }
   },
+  GetAllApprovedEvents: async (req, res) => {
+    try {
+      const events = await EventModel.find({ status: 'approved' });
+      res.status(200).json(events);
+    } catch (error) {
+      console.error("Error fetching approved events:", error);
+      res.status(500).json({ message: "Error fetching approved events", error });
+    }
+  },
   GetAllEvents: async (req, res) => {
     try {
       const events = await EventModel.find({});
