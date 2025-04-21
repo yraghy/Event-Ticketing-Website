@@ -3,32 +3,31 @@ import userController from "../controllers/UserController.js";
 import authorizationMiddleware from "../middleware/authorizationMiddleware.js";
 
 const router = express.Router();
-
-// Get all users (System Admin only)
 router.get(
-  "/",
-  authorizationMiddleware(["System Admin"]),
-  userController.getAllUsers
-);
-
-// Get current user (Admin and Standard User)
-router.get(
-  "/profile",
+  "/bookings",
   authorizationMiddleware(["Standard User", "System Admin"]),
-  userController.getCurrentUser
+  userController.getCurrentUserBookings
 );
+
+// Get current user's events (Event Organizer only)
+router.get(
+  "/events",
+  authorizationMiddleware(["Organizer", "System Admin"]),
+  userController.getCurrentUserEvents
+);
+
+// Get analytics for current user's events (Event Organizer only)
+router.get(
+  "/events/analytics",
+  authorizationMiddleware(["Organizer", "System Admin"]),
+  userController.getCurrentUserEventAnalytics
+);
+
 // Get a user by ID (System Admin only)
 router.get(
   "/:id",
   authorizationMiddleware(["System Admin"]),
   userController.getUser
-);
-
-// Update current user (Admin and Standard User)
-router.put(
-  "/profile",
-  authorizationMiddleware(["System Admin", "Standard User"]),
-  userController.updateCurrentUser
 );
 
 // Update a specific user (System Admin only)
@@ -50,26 +49,5 @@ router.delete(
   "/:id",
   authorizationMiddleware(["System Admin"]),
   userController.deleteUser
-);
-
-// Get current user's bookings (Standard User only)
-router.get(
-  "/bookings",
-  authorizationMiddleware(["Standard User"]),
-  userController.getCurrentUserBookings
-);
-
-// Get current user's events (Event Organizer only)
-router.get(
-  "/events",
-  authorizationMiddleware(["Organizer"]),
-  userController.getCurrentUserEvents
-);
-
-// Get analytics for current user's events (Event Organizer only)
-router.get(
-  "/events/analytics",
-  authorizationMiddleware(["Organizer"]),
-  userController.getCurrentUserEventAnalytics
 );
 export default router;

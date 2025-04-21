@@ -6,7 +6,7 @@ import EventController from "../controllers/EventController.js";
 // Create a new event (Event Organizer only)
 router.post(
   "/CreateEvent",
-  authorizationMiddleware(["Organizer"]),
+  authorizationMiddleware(["Organizer", "System Admin"]),
   EventController.CreateEvent
 );
 

@@ -291,11 +291,27 @@ const userController = {
   },
   getCurrentUserBookings: async (req, res) => {
     try {
+      // Ensure the user object exists in the request
+      if (!req.user || !req.user.userId) {
+        return res.status(401).json({ message: "Unauthorized access" });
+      }
+
       const userId = req.user.userId; // Get the user ID from the request object
+
+      // Fetch bookings for the current user and populate event details
       const bookings = await Booking.find({ user: userId }).populate("event");
+
+      // Check if bookings exist
+      if (!bookings || bookings.length === 0) {
+        return res
+          .status(404)
+          .json({ message: "No bookings found for this user" });
+      }
+
       return res.status(200).json(bookings);
     } catch (error) {
-      return res.status(500).json({ message: error.message });
+      console.error("Error fetching user bookings:", error);
+      return res.status(500).json({ message: "Internal server error" });
     }
   },
   getCurrentUserEvents: async (req, res) => {
