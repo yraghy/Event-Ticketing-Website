@@ -4,6 +4,26 @@ import authorizationMiddleware from "../middleware/authorizationMiddleware.js";
 
 const router = express.Router();
 
+// Get current user's bookings (Standard User only)
+router.get(
+  "/bookings",
+  authorizationMiddleware(["Standard User"]),
+  userController.getCurrentUserBookings
+);
+
+// Get current user's events (Event Organizer only)
+router.get(
+  "/events",
+  authorizationMiddleware(["Organizer"]),
+  userController.getCurrentUserEvents
+);
+
+// Get analytics of the current user's events (Event Organizer only)
+router.get(
+  "/events/analytics",
+  authorizationMiddleware(["Organizer"]),
+  userController.getCurrentUserEventAnalytics
+);
 // Get a list of all users (Admin only)
 router.get(
   "/",
@@ -44,27 +64,6 @@ router.delete(
   "/:id",
   authorizationMiddleware(["System Admin"]),
   userController.deleteUser
-);
-
-// Get current user's bookings (Standard User only)
-router.get(
-  "/bookings",
-  authorizationMiddleware(["Standard User"]),
-  userController.getCurrentUserBookings
-);
-
-// Get current user's events (Event Organizer only)
-router.get(
-  "/events",
-  authorizationMiddleware(["Organizer"]),
-  userController.getCurrentUserEvents
-);
-
-// Get analytics of the current user's events (Event Organizer only)
-router.get(
-  "/events/analytics",
-  authorizationMiddleware(["Organizer"]),
-  userController.getCurrentUserEventAnalytics
 );
 
 export default router;

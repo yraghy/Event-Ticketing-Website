@@ -8,6 +8,9 @@ router.post("/register", userController.register);
 // User login
 router.post("/login", userController.login);
 
+// User logout
+router.post("/logout", userController.logout);
+
 // Forget password
 router.put("/forgetPassword", userController.forgetPassword);
 

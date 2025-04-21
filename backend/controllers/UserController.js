@@ -113,7 +113,30 @@ const userController = {
       res.status(500).json({ message: "Server error" });
     }
   },
+  logout: async (req, res) => {
+    try {
+      const token = req.cookies.token; // Retrieve the token from cookies
 
+      if (!token) {
+        return res.status(400).json({ message: "No token provided" });
+      }
+
+      // Find and delete the session associated with the token
+      await Session.findOneAndDelete({ token });
+
+      // Clear the cookie
+      res.clearCookie("token", {
+        httpOnly: true,
+        sameSite: "none",
+        secure: true, // Use secure cookies in production
+      });
+
+      return res.status(200).json({ message: "Logout successful" });
+    } catch (error) {
+      console.error("Error during logout:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  },
   //forget password
   forgetPassword: async (req, res) => {
     try {
@@ -316,34 +339,65 @@ const userController = {
   },
   getCurrentUserEvents: async (req, res) => {
     try {
-      const userId = req.user.userId; // Get the user ID from the request object
+      console.log("Authenticated User:", req.user); // Log the user object
+      if (!req.user || !req.user.userId) {
+        return res.status(401).json({ message: "Unauthorized access" });
+      }
+
+      const userId = req.user.userId;
       const events = await Event.find({ organizer: userId });
+
+      if (!events || events.length === 0) {
+        return res
+          .status(404)
+          .json({ message: "No events found for this user" });
+      }
+
       return res.status(200).json(events);
     } catch (error) {
-      return res.status(500).json({ message: error.message });
+      console.error("Error fetching user events:", error);
+      return res.status(500).json({ message: "Internal server error" });
     }
   },
   // Get analytics for current user's events (for Event Organizer)
   getCurrentUserEventAnalytics: async (req, res) => {
     try {
       const userId = req.user.userId; // Get the user ID from the request object
+
+      // Fetch all events organized by the current user
       const events = await Event.find({ organizer: userId });
 
+      // Generate analytics for each event
       const analytics = await Promise.all(
         events.map(async (event) => {
           const bookingsCount = await Booking.countDocuments({
             event: event._id,
           });
+
+          const totalRevenue = await Booking.aggregate([
+            { $match: { event: event._id } },
+            { $group: { _id: null, total: { $sum: "$amountPaid" } } },
+          ]);
+
           return {
             eventId: event._id,
-            eventName: event.name,
+            eventName: event.title,
+            description: event.description,
+            date: event.date,
+            location: event.location,
+            category: event.category,
+            ticketPricing: event.ticketPricing,
+            totalTickets: event.totalTickets,
+            remainingTickets: event.remainingTickets,
             bookingsCount,
+            totalRevenue: totalRevenue.length > 0 ? totalRevenue[0].total : 0,
           };
         })
       );
 
       return res.status(200).json(analytics);
     } catch (error) {
+      console.error("Error fetching event analytics:", error);
       return res.status(500).json({ message: error.message });
     }
   },
