@@ -1,11 +1,34 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const profileDropdownRef = useRef(null);
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
+
+  const toggleProfileDropdown = () => {
+    setIsProfileDropdownOpen(!isProfileDropdownOpen);
+  };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        profileDropdownRef.current &&
+        !profileDropdownRef.current.contains(event.target)
+      ) {
+        setIsProfileDropdownOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   return (
     <div className="w-full bg-white shadow-md">
@@ -75,9 +98,13 @@ function Navbar() {
             </li>
           </ul>
 
-          {/* Profile Icon (desktop) */}
-          <div className="hidden md:flex items-center">
-            <a href="/register" className="p-2 rounded-full hover:bg-gray-100">
+          {/* Profile Icon with Dropdown (desktop) */}
+          <div className="hidden md:flex items-center" ref={profileDropdownRef}>
+            <button
+              onClick={toggleProfileDropdown}
+              className="p-2 rounded-full hover:bg-gray-100 focus:outline-none"
+              aria-label="Account options"
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="h-6 w-6 text-gray-700"
@@ -92,7 +119,25 @@ function Navbar() {
                   d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
                 />
               </svg>
-            </a>
+            </button>
+
+            {/* Profile dropdown */}
+            {isProfileDropdownOpen && (
+              <div className="absolute right-4 mt-36 w-48 bg-white rounded-md shadow-lg py-1 z-10 border border-gray-200">
+                <a
+                  href="/signin"
+                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                >
+                  Login
+                </a>
+                <a
+                  href="/register"
+                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                >
+                  Register
+                </a>
+              </div>
+            )}
           </div>
         </nav>
 
@@ -126,10 +171,18 @@ function Navbar() {
               </li>
               <li>
                 <a
+                  href="/signin"
+                  className="block text-gray-700 hover:text-blue-600 transition-colors"
+                >
+                  Login
+                </a>
+              </li>
+              <li>
+                <a
                   href="/register"
                   className="block text-gray-700 hover:text-blue-600 transition-colors"
                 >
-                  Register/Login
+                  Register
                 </a>
               </li>
             </ul>
