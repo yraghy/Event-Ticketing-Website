@@ -2,9 +2,9 @@ import "./App.css";
 import Navbar from "./components/navbar.jsx";
 import { Routes, Route } from "react-router-dom";
 import HomePage from "./pages/HomePage.jsx";
-import Register from "./pages/register.jsx";
+import Register from "./pages/Auth/Register.jsx";
+import Login from "./pages/Auth/login.jsx";
 import Contact from "./components/Contact.jsx";
-import Login from "./pages/login.jsx";
 function App() {
   return (
     <>

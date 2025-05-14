@@ -1,12 +1,14 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import "../stylesheets/login.css";
+import "../../stylesheets/register.css";
 import axios from "axios";
 
-function Login() {
-  // Set up state variables for login
+function Register() {
+  // Set up individual state variables for better control
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const navigate = useNavigate();
@@ -15,7 +17,7 @@ function Login() {
     e.preventDefault();
 
     // Validation
-    if (!email || !password) {
+    if (!name || !email || !password || !role) {
       alert("Please fill in all fields");
       return;
     }
@@ -24,24 +26,21 @@ function Login() {
 
     try {
       // Replace with your actual API endpoint
-      const response = await axios.post("http://localhost:8000/api/login", {
+      const response = await axios.post("http://localhost:8000/api/register", {
+        name,
         email,
         password,
+        role,
       });
 
-      console.log("Login successful:", response.data);
-
-      // Store user data or token in localStorage/sessionStorage if needed
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
-
-      alert("Login successful!");
-      navigate("/dashboard");
+      console.log("Registration successful:", response.data);
+      alert("Account created successfully!");
+      navigate("/signin");
     } catch (error) {
-      console.error("Login error:", error);
+      console.error("Registration error:", error);
       alert(
         error.response?.data?.message ||
-          "Login failed. Please check your credentials."
+          "Registration failed. Please try again."
       );
     } finally {
       setIsSubmitting(false);
@@ -51,7 +50,16 @@ function Login() {
   return (
     <div className="signup-container">
       <form className="form" onSubmit={handleSubmit}>
-        <p className="form-title">Sign in to your account</p>
+        <p className="form-title">Sign up for an account</p>
+        <div className="input-container">
+          <input
+            type="text"
+            placeholder="Enter Your Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+        </div>
         <div className="input-container">
           <input
             type="email"
@@ -70,15 +78,28 @@ function Login() {
             required
           />
         </div>
+        <div className="input-container">
+          <select
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+            required
+          >
+            <option value="" disabled>
+              Select a Role
+            </option>
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
         <button type="submit" className="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Signing in..." : "Sign in"}
+          {isSubmitting ? "Signing up..." : "Sign up"}
         </button>
         <p className="signup-link">
-          Don't have an account? <a href="/register">Sign up</a>
+          Already have an account? <a href="/signin">Sign in</a>
         </p>
       </form>
     </div>
   );
 }
 
-export default Login;
+export default Register;
