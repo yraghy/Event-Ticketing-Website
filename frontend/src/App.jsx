@@ -3,6 +3,7 @@ import Navbar from "./components/navbar.jsx";
 import { Routes, Route } from "react-router-dom";
 import HomePage from "./pages/HomePage.jsx";
 import Register from "./pages/register.jsx";
+import Contact from "./components/Contact.jsx";
 function App() {
   return (
     <>
@@ -11,7 +12,7 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<h1>About</h1>} />
-        <Route path="/events" element={<h1>Events</h1>} />
+        <Route path="/contact" element={<Contact />} />
         <Route path="/contact" element={<h1>Contact</h1>} />
       </Routes>
     </>
