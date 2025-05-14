@@ -1,5 +1,3 @@
-import React from "react";
-
 function HomePage() {
   return (
     <div className="py-12">
@@ -71,10 +69,10 @@ function HomePage() {
             {/* Text Content - Left Side */}
             <div className="text-left">
               <p className="text-xl text-gray-700 mb-8 leading-relaxed font-medium">
-                We created this platform to transform how people discover, book,
-                and experience events. Our mission is to connect event
-                organizers with their perfect audience while providing attendees
-                with seamless access to unforgettable experiences.
+                We created this platform to transform how people discover
+                experience events. Our mission is to connect event organizers
+                with their perfect audience while providing attendees with
+                seamless access to unforgettable experiences.
               </p>
 
               <p className="text-xl text-gray-700 mb-8 leading-relaxed font-medium">

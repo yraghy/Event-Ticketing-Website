@@ -2,9 +2,10 @@ import "./App.css";
 import Navbar from "./components/navbar.jsx";
 import { Routes, Route } from "react-router-dom";
 import HomePage from "./pages/HomePage.jsx";
-import Register from "./pages/Auth/Register.jsx";
+import Register from "./pages/Auth/register.jsx";
 import Login from "./pages/Auth/login.jsx";
 import Contact from "./components/Contact.jsx";
+import Admin from "./pages/Admin/Admin.jsx";
 function App() {
   return (
     <>
@@ -14,7 +15,7 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
         <Route path="/contact" element={<Contact />} />
-        <Route path="/contact" element={<h1>Contact</h1>} />
+        <Route path="/AdminPage" element={<Admin />} />
       </Routes>
     </>
   );

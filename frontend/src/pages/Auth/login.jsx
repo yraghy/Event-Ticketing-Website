@@ -24,10 +24,13 @@ function Login() {
 
     try {
       // Replace with your actual API endpoint
-      const response = await axios.post("http://localhost:8000/api/login", {
-        email,
-        password,
-      });
+      const response = await axios.post(
+        "http://localhost:8000/api/v1/auth/login",
+        {
+          email,
+          password,
+        }
+      );
 
       console.log("Login successful:", response.data);
 
@@ -36,7 +39,7 @@ function Login() {
       localStorage.setItem("user", JSON.stringify(response.data.user));
 
       alert("Login successful!");
-      navigate("/dashboard");
+      navigate("/");
     } catch (error) {
       console.error("Login error:", error);
       alert(

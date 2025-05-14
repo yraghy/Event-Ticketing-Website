@@ -1,7 +1,11 @@
 import React from "react";
 
 function UserProfile() {
-  return <h1>user profile </h1>;
+  return (
+    <div>
+      <h1>User Profile</h1>
+    </div>
+  );
 }
 
 export default UserProfile;

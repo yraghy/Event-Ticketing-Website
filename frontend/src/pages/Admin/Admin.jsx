@@ -1,7 +1,7 @@
-import React from "react";
+import "../../stylesheets/Admin.css";
 
 function Admin() {
-  return <div></div>;
+  return <h1>admin pag </h1>;
 }
 
 export default Admin;
