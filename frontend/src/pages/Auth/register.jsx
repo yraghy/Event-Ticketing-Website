@@ -142,10 +142,9 @@ function Register() {
             <option value="" disabled>
               Select a Role
             </option>
-            <option value="user">User</option>
-            {/* Admin should be assigned through backend administrative processes */}
-            {/* <option value="admin">Admin</option> */}
-            <option value="organizer">Event Organizer</option>
+            <option value="Standard User">User</option>
+            <option value="Organizer">Event Organizer</option>
+            <option value="System Admin">Admin</option>
           </select>
           {errors.role && <span className="error-text">{errors.role}</span>}
         </div>
