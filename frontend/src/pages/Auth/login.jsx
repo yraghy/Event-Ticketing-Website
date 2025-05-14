@@ -37,6 +37,8 @@ function Login() {
       // Store user data or token in localStorage/sessionStorage if needed
       localStorage.setItem("token", response.data.token);
       localStorage.setItem("user", JSON.stringify(response.data.user));
+      localStorage.setItem("userId", response.data.user._id);
+      localStorage.setItem("role", response.data.user.role);
 
       alert("Login successful!");
       navigate("/");

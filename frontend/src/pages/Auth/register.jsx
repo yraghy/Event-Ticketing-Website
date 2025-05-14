@@ -27,8 +27,8 @@ function Register() {
       newErrors.email = "Please enter a valid email address";
     }
 
-    if (password.length < 8) {
-      newErrors.password = "Password must be at least 8 characters";
+    if (password.length < 6) {
+      newErrors.password = "Password must be at least 6 characters";
     }
 
     if (!role) {
@@ -68,7 +68,7 @@ function Register() {
 
       console.log("Registration successful:", response.data);
       alert("Account created successfully!");
-      navigate("/signin");
+      navigate("/login");
     } catch (error) {
       console.error("Registration error:", error);
 
