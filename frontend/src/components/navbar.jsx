@@ -35,8 +35,8 @@ function Navbar() {
       <div className="container mx-auto px-4">
         <nav className="flex items-center justify-between h-16">
           {/* Logo */}
-          <a href="/" className="text-xl font-bold text-blue-600">
-            EventTix
+          <a href="/" className="text-xl font-bold text-yellow-500">
+            Logo
           </a>
 
           {/* Mobile Menu Button */}
@@ -75,7 +75,7 @@ function Navbar() {
             <li>
               <a
                 href="/"
-                className="text-gray-700 hover:text-blue-600 transition-colors"
+                className="text-gray-700 hover:text-yellow-500 transition-colors"
               >
                 Home
               </a>
@@ -83,7 +83,7 @@ function Navbar() {
             <li>
               <a
                 href="/create-event"
-                className="text-gray-700 hover:text-blue-600 transition-colors"
+                className="text-gray-700 hover:text-yellow-500 transition-colors"
               >
                 Create Event
               </a>
@@ -91,7 +91,7 @@ function Navbar() {
             <li>
               <a
                 href="/profile"
-                className="text-gray-700 hover:text-blue-600 transition-colors"
+                className="text-gray-700 hover:text-yellow-500 transition-colors"
               >
                 My Profile
               </a>
@@ -99,7 +99,7 @@ function Navbar() {
             <li>
               <a
                 href="/contact"
-                className="text-gray-700 hover:text-blue-600 transition-colors"
+                className="text-gray-700 hover:text-yellow-500 transition-colors"
               >
                 Contact Us
               </a>
@@ -110,7 +110,7 @@ function Navbar() {
           <div className="hidden md:flex items-center" ref={profileDropdownRef}>
             <button
               onClick={toggleProfileDropdown}
-              className="p-2 rounded-full hover:bg-gray-100 focus:outline-none"
+              className="p-2 rounded-full hover:bg-yellow-50 focus:outline-none"
               aria-label="Account options"
             >
               <svg
@@ -133,14 +133,14 @@ function Navbar() {
             {isProfileDropdownOpen && (
               <div className="absolute right-4 mt-36 w-48 bg-white rounded-md shadow-lg py-1 z-10 border border-gray-200">
                 <a
-                  href="/signin"
-                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  href="/Login"
+                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-yellow-50 hover:text-yellow-500"
                 >
                   Login
                 </a>
                 <a
                   href="/register"
-                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-yellow-50 hover:text-yellow-500"
                 >
                   Register
                 </a>
@@ -156,7 +156,7 @@ function Navbar() {
               <li>
                 <a
                   href="/"
-                  className="block text-gray-700 hover:text-blue-600 transition-colors"
+                  className="block text-gray-700 hover:text-yellow-500 transition-colors"
                 >
                   Home
                 </a>
@@ -164,7 +164,7 @@ function Navbar() {
               <li>
                 <a
                   href="/create-event"
-                  className="block text-gray-700 hover:text-blue-600 transition-colors"
+                  className="block text-gray-700 hover:text-yellow-500 transition-colors"
                 >
                   Create Event
                 </a>
@@ -172,7 +172,7 @@ function Navbar() {
               <li>
                 <a
                   href="/profile"
-                  className="block text-gray-700 hover:text-blue-600 transition-colors"
+                  className="block text-gray-700 hover:text-yellow-500 transition-colors"
                 >
                   My Profile
                 </a>
@@ -180,7 +180,7 @@ function Navbar() {
               <li>
                 <a
                   href="/signin"
-                  className="block text-gray-700 hover:text-blue-600 transition-colors"
+                  className="block text-gray-700 hover:text-yellow-500 transition-colors"
                 >
                   Login
                 </a>
@@ -188,7 +188,7 @@ function Navbar() {
               <li>
                 <a
                   href="/register"
-                  className="block text-gray-700 hover:text-blue-600 transition-colors"
+                  className="block text-gray-700 hover:text-yellow-500 transition-colors"
                 >
                   Register
                 </a>

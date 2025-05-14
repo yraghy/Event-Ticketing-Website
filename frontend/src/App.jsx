@@ -4,6 +4,7 @@ import { Routes, Route } from "react-router-dom";
 import HomePage from "./pages/HomePage.jsx";
 import Register from "./pages/register.jsx";
 import Contact from "./components/Contact.jsx";
+import Login from "./pages/login.jsx";
 function App() {
   return (
     <>
@@ -11,7 +12,7 @@ function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<h1>About</h1>} />
+        <Route path="/login" element={<Login />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/contact" element={<h1>Contact</h1>} />
       </Routes>
