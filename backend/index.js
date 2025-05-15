@@ -6,6 +6,7 @@ import bookingRoutes from "./routes/Bookings.js";
 import cookieParser from "cookie-parser";
 import userRoutes from "./routes/users.js";
 import authRouter from "./routes/auth.js";
+import cors from "cors";
 import authenticationMiddleware from "./middleware/authenticationMiddleware.js";
 const app = express();
 dotenv.config();
@@ -15,6 +16,14 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true,
+  })
+);
+
 app.use("/api/v1/auth", authRouter);
 app.use(authenticationMiddleware); // Apply authentication middleware to all routes below this line
 app.use("/api/v1/events", EventRouter);
@@ -23,6 +32,12 @@ app.use("/api/v1/users", userRoutes);
 
 app.get("/", (req, res) => {
   res.send("Hello from the server!");
+});
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "Route not found",
+  });
 });
 
 const startServer = (port) => {

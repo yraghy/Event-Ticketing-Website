@@ -25,10 +25,6 @@ const userSchema = new mongoose.Schema(
       enum: ["Standard User", "Organizer", "System Admin"],
       default: "Standard User",
     },
-    isVerified: {
-      type: Boolean,
-      default: false,
-    },
   },
   { timestamps: true }
 );
