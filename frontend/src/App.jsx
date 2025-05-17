@@ -7,7 +7,7 @@ import Login from "./pages/Auth/login.jsx";
 import Contact from "./components/Contact.jsx";
 import Admin from "./pages/Admin/Admin.jsx";
 import CreateEvent from "./pages/Event/CreateEvent.jsx";
-import Profile from "./pages/User/UserProfile.jsx"; // Import the Profile page
+import Profile from "./pages/User/ProfilePage.jsx"; // Import the Profile page
 
 function App() {
     return (
@@ -20,7 +20,7 @@ function App() {
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/AdminPage" element={<Admin />} />
                 <Route path="/createEvent" element={<CreateEvent />} />
-                <Route path="/profile" element={<Profile />} /> {/* Add the Profile route */}
+                <Route path="/profile" element={<Profile />} />
             </Routes>
         </>
     );
