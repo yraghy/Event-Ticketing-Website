@@ -12,7 +12,7 @@ function Profile() {
     useEffect(() => {
         const fetchUserProfile = async () => {
             try {
-                const response = await axios.get("http://localhost:8000/api/v1/auth/profile", {
+                const response = await axios.get("http://localhost:8000/api/v1/users/profile", {
                     withCredentials: true,
                 });
                 setUser(response.data);
@@ -28,7 +28,7 @@ function Profile() {
     const handleDeleteAccount = async () => {
         if (window.confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
             try {
-                await axios.delete("http://localhost:8000/api/v1/auth/profile", {
+                await axios.delete("http://localhost:8000/api/v1/users/profile", {
                     withCredentials: true
                 });
                 navigate("/");
@@ -41,7 +41,7 @@ function Profile() {
 
     const handleLogout = async () => {
         try {
-            await axios.post("http://localhost:8000/api/v1/auth/logout", {}, {
+            await axios.post("http://localhost:8000/api/v1/users/logout", {}, {
                 withCredentials: true
             });
             navigate("/login");
