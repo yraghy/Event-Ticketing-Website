@@ -16,7 +16,4 @@ router.post("/logout", userController.logout);
 // Forget password
 router.put("/forgetPassword", userController.forgetPassword);
 
-// Get current user's profile
-router.get("/profile", authenticationMiddleware, userController.getCurrentUser);
-
 export default router;
