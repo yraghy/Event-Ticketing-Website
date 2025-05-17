@@ -26,8 +26,9 @@ const UpdateProfileForm = () => {
                     email: response.data.email,
                     profilePicture: response.data.profilePicture || ""
                 });
-            } catch(error) {
+            } catch (error) {
                 setError("Failed to fetch user profile. Please try again.");
+                console.log(error);
             }
         };
 
@@ -36,7 +37,7 @@ const UpdateProfileForm = () => {
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
-        setFormData(prev => ({
+        setFormData((prev) => ({
             ...prev,
             [name]: value
         }));
@@ -47,21 +48,21 @@ const UpdateProfileForm = () => {
         if (!file) return;
 
         try {
-            const formData = new FormData();
-            formData.append('profilePicture', file);
+            const uploadData = new FormData();
+            uploadData.append("profilePicture", file);
 
             const response = await axios.post(
                 "http://localhost:8000/api/v1/auth/upload-profile-picture",
-                formData,
+                uploadData,
                 {
                     withCredentials: true,
                     headers: {
-                        'Content-Type': 'multipart/form-data'
+                        "Content-Type": "multipart/form-data"
                     }
                 }
             );
 
-            setFormData(prev => ({
+            setFormData((prev) => ({
                 ...prev,
                 profilePicture: response.data.profilePicture
             }));
@@ -69,13 +70,14 @@ const UpdateProfileForm = () => {
             setTimeout(() => setSuccessMessage(""), 3000);
         } catch (error) {
             setError("Failed to upload profile picture. Please try again.");
+            console.log(error);
         }
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            const response = await axios.patch(
+            await axios.patch(
                 "http://localhost:8000/api/v1/auth/profile",
                 formData,
                 { withCredentials: true }
@@ -84,6 +86,7 @@ const UpdateProfileForm = () => {
             setTimeout(() => setSuccessMessage(""), 3000);
         } catch (error) {
             setError("Failed to update profile. Please try again.");
+            console.log(error);
         }
     };
 
@@ -110,7 +113,7 @@ const UpdateProfileForm = () => {
                             id="profile-picture-upload"
                             accept="image/*"
                             onChange={handleImageUpload}
-                            style={{ display: 'none' }}
+                            style={{ display: "none" }}
                         />
                         <label htmlFor="profile-picture-upload" className="upload-btn">
                             Change Photo

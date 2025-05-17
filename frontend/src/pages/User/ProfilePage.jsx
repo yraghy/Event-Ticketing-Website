@@ -18,6 +18,7 @@ function Profile() {
                 setUser(response.data);
             } catch(error) {
                 setError("Failed to fetch user profile. Please try again.");
+                console.log(error);
             }
         };
 
@@ -33,6 +34,7 @@ function Profile() {
                 navigate("/");
             } catch (error) {
                 setError("Failed to delete account. Please try again.");
+                console.log(error);
             }
         }
     };
@@ -45,6 +47,7 @@ function Profile() {
             navigate("/login");
         } catch (error) {
             setError("Failed to logout. Please try again.");
+            console.log(error);
         }
     };
 
