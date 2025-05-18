@@ -227,24 +227,35 @@ const userController = {
   //update current user's profile
   updateCurrentUser: async (req, res) => {
     try {
-      const userId = req.user.userId; // Get the user ID from the request object
+      // Ensure the user is authenticated
+      if (!req.user || !req.user.userId) {
+        return res.status(401).json({ message: "Unauthorized access" });
+      }
+
+      const userId = req.user.userId;
       const { name, email, password, profilePicture } = req.body;
 
+      // Validate input
+      if (!name && !email && !password && !profilePicture) {
+        return res.status(400).json({ message: "No fields to update provided" });
+      }
+
       const updateData = {};
-      if (name) updateData.name = name;
-      if (email) updateData.email = email;
+      if (name) updateData.name = name.trim();
+      if (email) updateData.email = email.trim();
       if (profilePicture) updateData.profilePicture = profilePicture;
 
       if (password) {
+        if (password.length < 6) {
+          return res.status(400).json({ message: "Password must be at least 6 characters long" });
+        }
         updateData.password = await bcrypt.hash(password, 10);
       }
 
-      // Use userModel instead of User
+      // Update the user
       const updatedUser = await userModel
-        .findByIdAndUpdate(userId, updateData, {
-          new: true,
-        })
-        .select("-password");
+          .findByIdAndUpdate(userId, updateData, { new: true })
+          .select("-password");
 
       if (!updatedUser) {
         return res.status(404).json({ message: "User not found" });
@@ -254,8 +265,9 @@ const userController = {
         user: updatedUser,
         message: "Profile updated successfully",
       });
-    } catch (e) {
-      return res.status(500).json({ message: e.message });
+    } catch (error) {
+      console.error("Error updating user profile:", error);
+      return res.status(500).json({ message: "Internal server error" });
     }
   },
   //update a user's role
@@ -410,5 +422,36 @@ const userController = {
       return res.status(500).json({ message: error.message });
     }
   },
+
+ // upload profile picture
+  uploadProfilePicture: async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const userId = req.user.userId;
+      const profilePicturePath = `/uploads/${req.file.filename}`;
+
+      const updatedUser = await userModel.findByIdAndUpdate(
+          userId,
+          { profilePicture: profilePicturePath },
+          { new: true }
+      );
+
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.status(200).json({
+        message: "Profile picture uploaded successfully",
+        profilePicture: profilePicturePath,
+      });
+    } catch (error) {
+      console.error("Error uploading profile picture:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  },
+
 };
 export default userController;
