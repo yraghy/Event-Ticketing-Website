@@ -8,6 +8,18 @@ import userRoutes from "./routes/users.js";
 import authRouter from "./routes/auth.js";
 import cors from "cors";
 import authenticationMiddleware from "./middleware/authenticationMiddleware.js";
+import path from "path";
+import { fileURLToPath } from "url";
+import fs from "fs";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const uploadsDir = path.join(__dirname, "uploads");
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir);
+}
+
 const app = express();
 dotenv.config();
 
@@ -38,6 +50,8 @@ app.use((req, res) => {
     success: false,
     message: "Route not found",
   });
+
+  app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 });
 
 const startServer = (port) => {
