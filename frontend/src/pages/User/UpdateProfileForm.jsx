@@ -4,11 +4,10 @@ import { useNavigate } from "react-router-dom";
 import "../../stylesheets/profile.css";
 
 const UpdateProfileForm = () => {
-    const [user, setUser] = useState(null);
     const [formData, setFormData] = useState({
         name: "",
         email: "",
-        profilePicture: ""
+        profilePicture: "",
     });
     const [error, setError] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
@@ -17,18 +16,17 @@ const UpdateProfileForm = () => {
     useEffect(() => {
         const fetchUserProfile = async () => {
             try {
-                const response = await axios.get("http://localhost:8000/api/v1/auth/profile", {
+                const response = await axios.get("http://localhost:8000/api/v1/users/profile", {
                     withCredentials: true,
                 });
-                setUser(response.data);
                 setFormData({
                     name: response.data.name,
                     email: response.data.email,
-                    profilePicture: response.data.profilePicture || ""
+                    profilePicture: response.data.profilePicture || "",
                 });
             } catch (error) {
                 setError("Failed to fetch user profile. Please try again.");
-                console.log(error);
+                console.error(error);
             }
         };
 
@@ -39,7 +37,7 @@ const UpdateProfileForm = () => {
         const { name, value } = e.target;
         setFormData((prev) => ({
             ...prev,
-            [name]: value
+            [name]: value,
         }));
     };
 
@@ -52,50 +50,49 @@ const UpdateProfileForm = () => {
             uploadData.append("profilePicture", file);
 
             const response = await axios.post(
-                "http://localhost:8000/api/v1/auth/upload-profile-picture",
+                "http://localhost:8000/api/v1/users/upload-profile-picture",
                 uploadData,
                 {
                     withCredentials: true,
                     headers: {
-                        "Content-Type": "multipart/form-data"
-                    }
+                        "Content-Type": "multipart/form-data",
+                    },
                 }
             );
 
             setFormData((prev) => ({
                 ...prev,
-                profilePicture: response.data.profilePicture
+                profilePicture: response.data.profilePicture,
             }));
             setSuccessMessage("Profile picture updated successfully!");
             setTimeout(() => setSuccessMessage(""), 3000);
         } catch (error) {
             setError("Failed to upload profile picture. Please try again.");
-            console.log(error);
+            console.error(error);
         }
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            await axios.patch(
-                "http://localhost:8000/api/v1/auth/profile",
+            await axios.put(
+                "http://localhost:8000/api/v1/users/profile",
                 formData,
                 { withCredentials: true }
             );
             setSuccessMessage("Profile updated successfully!");
-            setTimeout(() => setSuccessMessage(""), 3000);
+            setTimeout(() => {
+                setSuccessMessage("");
+                navigate("/profile");
+            }, 3000);
         } catch (error) {
             setError("Failed to update profile. Please try again.");
-            console.log(error);
+            console.error(error);
         }
     };
 
     if (error) {
         return <div className="error-message">{error}</div>;
-    }
-
-    if (!user) {
-        return <div className="loading-message">Loading profile...</div>;
     }
 
     return (
