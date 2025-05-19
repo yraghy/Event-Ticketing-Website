@@ -8,6 +8,7 @@ import crypto from "crypto";
 import Session from "../models/sessionModel.js";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
+import { v2 as cloudinary } from "cloudinary";
 dotenv.config();
 
 const secretKey = process.env.SECRET_KEY;
@@ -424,18 +425,20 @@ const userController = {
   },
 
  // upload profile picture
-  uploadProfilePicture: async (req, res) => {
+  uploadProfilePicture : async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ message: "No file uploaded" });
       }
 
-      const userId = req.user.userId;
-      const profilePicturePath = `/uploads/${req.file.filename}`;
+      const result = await cloudinary.uploader.upload(req.file.path, {
+        folder: "profile_pictures",
+      });
 
+      const userId = req.user.userId;
       const updatedUser = await userModel.findByIdAndUpdate(
           userId,
-          { profilePicture: profilePicturePath },
+          { profilePicture: result.secure_url },
           { new: true }
       );
 
@@ -445,7 +448,7 @@ const userController = {
 
       res.status(200).json({
         message: "Profile picture uploaded successfully",
-        profilePicture: profilePicturePath,
+        profilePicture: result.secure_url,
       });
     } catch (error) {
       console.error("Error uploading profile picture:", error);
