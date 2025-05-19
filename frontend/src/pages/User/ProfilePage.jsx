@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "../../stylesheets/profile.css";
-import { format } from 'date-fns';
+import { format } from "date-fns";
 
 function Profile() {
     const [user, setUser] = useState(null);
@@ -16,33 +16,18 @@ function Profile() {
                     withCredentials: true,
                 });
                 setUser(response.data);
-            } catch(error) {
+            } catch (error) {
                 setError("Failed to fetch user profile. Please try again.");
                 console.log(error);
             }
         };
-
         fetchUserProfile();
     }, []);
-
-    const handleDeleteAccount = async () => {
-        if (window.confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
-            try {
-                await axios.delete("http://localhost:8000/api/v1/users/profile", {
-                    withCredentials: true
-                });
-                navigate("/");
-            } catch (error) {
-                setError("Failed to delete account. Please try again.");
-                console.log(error);
-            }
-        }
-    };
 
     const handleLogout = async () => {
         try {
             await axios.post("http://localhost:8000/api/v1/users/logout", {}, {
-                withCredentials: true
+                withCredentials: true,
             });
             navigate("/login");
         } catch (error) {
@@ -73,53 +58,50 @@ function Profile() {
                 <div className="profile-info">
                     <h2 className="profile-name">{user.name}</h2>
                     <p className="profile-email">{user.email}</p>
-
                     <div className="profile-meta">
                         <div className="meta-item">
                             <span className="meta-label">Role:</span>
-                            <span className={`meta-value role-${user.role.toLowerCase().replace(' ', '-')}`}>
+                            <span className={user.role === "System Admin" ? "role-admin" : "role-user"}>
                                 {user.role}
                             </span>
                         </div>
                         <div className="meta-item">
-                            <span className="meta-label">Member since:</span>
+                            <span className="meta-label">Joined:</span>
                             <span className="meta-value">
-                                {user.createdAt ? format(new Date(user.createdAt), 'MMMM yyyy') : 'N/A'}
+                                {user.createdAt ? format(new Date(user.createdAt), "PPP") : "N/A"}
                             </span>
                         </div>
                     </div>
-
+                    {/* Example stats, you can fetch and display real stats if needed */}
                     <div className="stats-container">
                         <div className="stat-card">
-                            <div className="stat-value">0</div>
-                            <div className="stat-label">Upcoming Events</div>
+                            <div className="stat-value">{user.role === "Organizer" ? "—" : "—"}</div>
+                            <div className="stat-label">{user.role === "Organizer" ? "Events" : "Bookings"}</div>
                         </div>
                         <div className="stat-card">
-                            <div className="stat-value">0</div>
-                            <div className="stat-label">Past Events</div>
-                        </div>
-                        <div className="stat-card">
-                            <div className="stat-value">0</div>
-                            <div className="stat-label">Saved Events</div>
+                            <div className="stat-value">{user.role}</div>
+                            <div className="stat-label">Role</div>
                         </div>
                     </div>
                 </div>
 
                 <div className="profile-actions">
                     <button
-                        className="edit-btn"
+                        className="btn-yellow"
                         onClick={() => navigate("/profile/edit")}
                     >
                         Edit Profile
                     </button>
-                    <button className="logout-btn" onClick={handleLogout}>
+                    <button
+                        className="btn-yellow"
+                        onClick={() => navigate("/your-bookings")}
+                        style={{ order: 1 }}
+                    >
+                        Your Bookings
+                    </button>
+                    <button className="btn-white" onClick={handleLogout}>
                         Logout
                     </button>
-                    {user.role === "Standard User" && (
-                        <button className="delete-btn" onClick={handleDeleteAccount}>
-                            Delete Account
-                        </button>
-                    )}
                 </div>
             </div>
         </div>

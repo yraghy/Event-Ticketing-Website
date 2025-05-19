@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import Cropper from "react-easy-crop";
+import getCroppedImg from "../../utils/cropImage";
+import imageCompression from "browser-image-compression";
 import "../../stylesheets/profile.css";
 
 const UpdateProfileForm = () => {
@@ -11,6 +14,11 @@ const UpdateProfileForm = () => {
     });
     const [error, setError] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
+    const [image, setImage] = useState(null);
+    const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
+    const [crop, setCrop] = useState({ x: 0, y: 0 });
+    const [zoom, setZoom] = useState(1);
+    const [showCropper, setShowCropper] = useState(false);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -25,11 +33,10 @@ const UpdateProfileForm = () => {
                     profilePicture: response.data.profilePicture || "",
                 });
             } catch (error) {
+                console.log(error);
                 setError("Failed to fetch user profile. Please try again.");
-                console.error(error);
             }
         };
-
         fetchUserProfile();
     }, []);
 
@@ -41,13 +48,33 @@ const UpdateProfileForm = () => {
         }));
     };
 
-    const handleImageUpload = async (e) => {
+    const handleImageChange = (e) => {
         const file = e.target.files[0];
-        if (!file) return;
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                setImage(reader.result);
+                setShowCropper(true);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
 
+    const handleCropComplete = (croppedArea, croppedAreaPixels) => {
+        setCroppedAreaPixels(croppedAreaPixels);
+    };
+
+    const handleCropSave = async () => {
         try {
+            const croppedImage = await getCroppedImg(image, croppedAreaPixels);
+            const compressedImage = await imageCompression(croppedImage, {
+                maxSizeMB: 0.2,
+                maxWidthOrHeight: 800,
+                useWebWorker: true,
+            });
+
             const uploadData = new FormData();
-            uploadData.append("profilePicture", file);
+            uploadData.append("profilePicture", compressedImage);
 
             const response = await axios.post(
                 "http://localhost:8000/api/v1/users/upload-profile-picture",
@@ -66,9 +93,10 @@ const UpdateProfileForm = () => {
             }));
             setSuccessMessage("Profile picture updated successfully!");
             setTimeout(() => setSuccessMessage(""), 3000);
+            setShowCropper(false);
         } catch (error) {
+            console.log(error);
             setError("Failed to upload profile picture. Please try again.");
-            console.error(error);
         }
     };
 
@@ -84,10 +112,10 @@ const UpdateProfileForm = () => {
             setTimeout(() => {
                 setSuccessMessage("");
                 navigate("/profile");
-            }, 3000);
+            }, 2000);
         } catch (error) {
+            console.log(error);
             setError("Failed to update profile. Please try again.");
-            console.error(error);
         }
     };
 
@@ -109,14 +137,40 @@ const UpdateProfileForm = () => {
                             type="file"
                             id="profile-picture-upload"
                             accept="image/*"
-                            onChange={handleImageUpload}
+                            onChange={handleImageChange}
                             style={{ display: "none" }}
                         />
-                        <label htmlFor="profile-picture-upload" className="upload-btn">
+                        <label htmlFor="profile-picture-upload" className="btn-yellow">
                             Change Photo
                         </label>
                     </div>
                 </div>
+
+                {showCropper && (
+                    <div className="cropper-overlay">
+                        <div className="cropper-modal">
+                            <div style={{ display: "flex", justifyContent: "flex-end", width: "100%", gap: "1rem", marginBottom: "1rem" }}>
+                                <button onClick={handleCropSave} className="btn-yellow">
+                                    Save Photo
+                                </button>
+                                <button onClick={() => setShowCropper(false)} className="btn-grey">
+                                    Cancel
+                                </button>
+                            </div>
+                            <div style={{ width: 300, height: 300, position: "relative" }}>
+                                <Cropper
+                                    image={image}
+                                    crop={crop}
+                                    zoom={zoom}
+                                    aspect={1}
+                                    onCropChange={setCrop}
+                                    onZoomChange={setZoom}
+                                    onCropComplete={handleCropComplete}
+                                />
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {successMessage && <div className="success-message">{successMessage}</div>}
 
@@ -145,10 +199,10 @@ const UpdateProfileForm = () => {
                         />
                     </div>
                     <div className="form-actions">
-                        <button type="submit" className="save-btn">Save Changes</button>
+                        <button type="submit" className="btn-yellow">Save Changes</button>
                         <button
                             type="button"
-                            className="cancel-btn"
+                            className="btn-grey"
                             onClick={() => navigate("/profile")}
                         >
                             Cancel
