@@ -1,5 +1,4 @@
 import express from "express";
-import multer from "multer";
 import userController from "../controllers/UserController.js";
 import authorizationMiddleware from "../middleware/authorizationMiddleware.js";
 
@@ -65,25 +64,6 @@ router.delete(
   "/:id",
   authorizationMiddleware(["System Admin"]),
   userController.deleteUser
-);
-
-
-// Configure multer for file uploads
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, "uploads/"); // Ensure this folder exists
-    },
-    filename: (req, file, cb) => {
-        cb(null, `${Date.now()}-${file.originalname}`);
-    },
-});
-const upload = multer({ storage });
-
-router.post(
-    "/upload-profile-picture",
-    authorizationMiddleware(["Standard User", "Organizer", "System Admin"]),
-    upload.single("profilePicture"),
-    userController.uploadProfilePicture
 );
 
 export default router;
