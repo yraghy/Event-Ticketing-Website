@@ -4,7 +4,7 @@ import authorizationMiddleware from "../middleware/authorizationMiddleware.js";
 import multer from "multer";
 import { CloudinaryStorage } from "multer-storage-cloudinary";
 import { v2 as cloudinary } from "cloudinary";
-
+import cookieParser from "cookie-parser";
 const router = express.Router();
 
 // Configure Cloudinary storage for multer
@@ -88,5 +88,12 @@ router.delete(
     authorizationMiddleware(["System Admin"]),
     userController.deleteUser
 );
+
+router.post(
+    "/logout",
+    authorizationMiddleware(["Standard User", "Organizer", "System Admin"]),
+    userController.logout
+);
+
 
 export default router;

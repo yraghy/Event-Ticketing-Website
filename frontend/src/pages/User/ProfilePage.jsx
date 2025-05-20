@@ -29,7 +29,7 @@ function Profile() {
             await axios.post("http://localhost:8000/api/v1/users/logout", {}, {
                 withCredentials: true,
             });
-            navigate("/login");
+            navigate("/");
         } catch (error) {
             setError("Failed to logout. Please try again.");
             console.log(error);
