@@ -66,7 +66,7 @@ const ConfirmationDialog = () => {
   }
 
   return (
-    <div className="container">
+    <div className="containerDelete">
       <div className="confirmation-container">
         <h2>Confirm Deletion</h2>
 

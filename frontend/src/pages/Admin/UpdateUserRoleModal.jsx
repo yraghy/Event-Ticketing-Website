@@ -90,7 +90,7 @@ const UserRoleUpdate = () => {
   }
 
   return (
-    <div className="container">
+    <div className="containerUserRoleUpdate">
       <div className="role-update-container">
         <h2>Update User Role</h2>
 
