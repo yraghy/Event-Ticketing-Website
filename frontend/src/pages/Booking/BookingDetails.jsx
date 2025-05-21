@@ -1,82 +1,132 @@
-import React from 'react';
-import PropTypes from 'prop-types';
-import { Card, Typography, Box, Chip, Button } from '@mui/material';
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { Card, CardContent, Typography, Button, Box, CircularProgress, Alert } from '@mui/material';
+import axios from 'axios';
 import { format } from 'date-fns';
 
-const BookingDetails = ({ booking }) => {
-  const formatDate = (dateString) => {
-    return format(new Date(dateString), 'PPP p');
-  };
+const BookingDetails = () => {
+  const [booking, setBooking] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const { id } = useParams();
+  const navigate = useNavigate();
 
-  const getStatusColor = (status) => {
-    switch (status.toLowerCase()) {
-      case 'confirmed':
-        return 'success';
-      case 'pending':
-        return 'warning';
-      case 'cancelled':
-        return 'error';
-      default:
-        return 'default';
+  useEffect(() => {
+    const fetchBookingDetails = async () => {
+      try {
+        const response = await axios.get(`/api/bookings/${id}`);
+        setBooking(response.data);
+        setError(null);
+      } catch (err) {
+        setError(err.response?.data?.message || 'Failed to fetch booking details');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchBookingDetails();
+  }, [id]);
+
+  const handleCancelBooking = async () => {
+    try {
+      await axios.patch(`/api/bookings/${id}/cancel`);
+      // Refresh booking details
+      const response = await axios.get(`/api/bookings/${id}`);
+      setBooking(response.data);
+      setError(null);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to cancel booking');
     }
   };
 
-  return (
-    <Card sx={{ p: 3, mb: 2, boxShadow: 2 }}>
-      <Box display="flex" justifyContent="space-between" alignItems="flex-start">
-        <Box>
-          <Typography variant="h6" gutterBottom>
-            {booking.eventName}
-          </Typography>
-          <Typography variant="body1" color="text.secondary" gutterBottom>
-            Booking ID: {booking.bookingId}
-          </Typography>
-          <Typography variant="body2" gutterBottom>
-            Event Date: {formatDate(booking.eventDate)}
-          </Typography>
-          <Typography variant="body2" gutterBottom>
-            Booking Date: {formatDate(booking.bookingDate)}
-          </Typography>
-          <Typography variant="body2" gutterBottom>
-            Number of Tickets: {booking.numberOfTickets}
-          </Typography>
-          <Typography variant="body2" gutterBottom>
-            Total Amount: ${booking.totalAmount}
-          </Typography>
-        </Box>
-        <Box display="flex" flexDirection="column" alignItems="flex-end">
-          <Chip
-            label={booking.status}
-            color={getStatusColor(booking.status)}
-            sx={{ mb: 2 }}
-          />
-          {booking.status.toLowerCase() !== 'cancelled' && (
-            <Button
-              variant="outlined"
-              color="error"
-              size="small"
-              onClick={() => booking.onCancelBooking(booking.bookingId)}
-            >
-              Cancel Booking
-            </Button>
-          )}
-        </Box>
+  if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+        <CircularProgress />
       </Box>
-    </Card>
-  );
-};
+    );
+  }
 
-BookingDetails.propTypes = {
-  booking: PropTypes.shape({
-    bookingId: PropTypes.string.isRequired,
-    eventName: PropTypes.string.isRequired,
-    eventDate: PropTypes.string.isRequired,
-    bookingDate: PropTypes.string.isRequired,
-    numberOfTickets: PropTypes.number.isRequired,
-    totalAmount: PropTypes.number.isRequired,
-    status: PropTypes.string.isRequired,
-    onCancelBooking: PropTypes.func.isRequired,
-  }).isRequired,
+  if (error) {
+    return (
+      <Box m={2}>
+        <Alert severity="error">{error}</Alert>
+      </Box>
+    );
+  }
+
+  if (!booking) {
+    return (
+      <Box m={2}>
+        <Alert severity="info">Booking not found</Alert>
+      </Box>
+    );
+  }
+
+  return (
+    <Box m={2}>
+      <Card>
+        <CardContent>
+          <Typography variant="h5" gutterBottom>
+            Booking Details
+          </Typography>
+          
+          <Typography variant="h6" color="primary" gutterBottom>
+            {booking.event.title}
+          </Typography>
+
+          <Box my={2}>
+            <Typography variant="body1">
+              <strong>Booking ID:</strong> {booking._id}
+            </Typography>
+            <Typography variant="body1">
+              <strong>Status:</strong> {booking.status}
+            </Typography>
+            <Typography variant="body1">
+              <strong>Number of Tickets:</strong> {booking.quantity}
+            </Typography>
+            <Typography variant="body1">
+              <strong>Total Price:</strong> ${booking.totalPrice}
+            </Typography>
+            <Typography variant="body1">
+              <strong>Booking Date:</strong> {format(new Date(booking.createdAt), 'PPP')}
+            </Typography>
+          </Box>
+
+          <Box my={2}>
+            <Typography variant="h6" gutterBottom>
+              Event Details
+            </Typography>
+            <Typography variant="body1">
+              <strong>Date:</strong> {format(new Date(booking.event.date), 'PPP')}
+            </Typography>
+            <Typography variant="body1">
+              <strong>Location:</strong> {booking.event.location}
+            </Typography>
+          </Box>
+
+          <Box mt={3} display="flex" gap={2}>
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={() => navigate('/bookings')}
+            >
+              Back to Bookings
+            </Button>
+            {booking.status === 'Confirmed' && (
+              <Button
+                variant="contained"
+                color="error"
+                onClick={handleCancelBooking}
+              >
+                Cancel Booking
+              </Button>
+            )}
+          </Box>
+        </CardContent>
+      </Card>
+    </Box>
+  );
 };
 
 export default BookingDetails;

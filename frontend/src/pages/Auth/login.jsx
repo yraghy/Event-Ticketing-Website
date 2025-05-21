@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../../stylesheets/login.css";
-import axios from "axios";
+import axios from "../../config/axios";
+import { toast } from 'react-toastify';
 
 function Login() {
   // Set up state variables for login
@@ -16,35 +17,32 @@ function Login() {
 
     // Validation
     if (!email || !password) {
-      alert("Please fill in all fields");
+      toast.error("Please fill in all fields");
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      // Replace with your actual API endpoint
-      const response = await axios.post(
-        "http://localhost:8000/api/v1/auth/login",
-        {
-          email,
-          password,
-        }
-      );
+      const response = await axios.post("/auth/login", {
+        email,
+        password,
+      });
 
-      console.log("Login successful:", response.data);
+      console.log("Login response:", response.data);
 
-      // Store user data or token in localStorage/sessionStorage if needed
+      // Store user data and token
       localStorage.setItem("token", response.data.token);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
-      localStorage.setItem("userId", response.data.user._id);
-      localStorage.setItem("role", response.data.user.role);
+      localStorage.setItem("user", JSON.stringify({
+        ...response.data.user,
+        role: response.data.user.role
+      }));
 
-      alert("Login successful!");
+      toast.success("Login successful!");
       navigate("/");
     } catch (error) {
       console.error("Login error:", error);
-      alert(
+      toast.error(
         error.response?.data?.message ||
           "Login failed. Please check your credentials."
       );

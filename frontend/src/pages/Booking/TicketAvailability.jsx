@@ -1,49 +1,73 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import React from 'react';
+import {
+    Box,
+    Alert,
+    AlertTitle,
+    LinearProgress,
+    Typography
+} from '@mui/material';
 
-function TicketAvailability({ eventId }) {
-    const [event, setEvent] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+const TicketAvailability = ({ totalTickets, remainingTickets }) => {
+    if (!totalTickets || !remainingTickets) return null;
 
-    useEffect(() => {
-        const fetchEventData = async () => {
-            try {
-                setLoading(true);
-                const response = await axios.get(`/api/events/${eventId}`);
-                setEvent(response.data);
-            } catch (err) {
-                console.error('Error fetching event data:', err);
-                setError('Failed to load event information');
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        if (eventId) {
-            fetchEventData();
+    const soldTickets = totalTickets - remainingTickets;
+    const availabilityPercentage = (remainingTickets / totalTickets) * 100;
+    
+    const getAvailabilityStatus = () => {
+        if (remainingTickets === 0) {
+            return {
+                severity: 'error',
+                title: 'Sold Out',
+                message: 'Sorry, there are no more tickets available for this event.'
+            };
+        } else if (remainingTickets <= 10) {
+            return {
+                severity: 'warning',
+                title: 'Limited Availability',
+                message: `Only ${remainingTickets} tickets left! Book soon.`
+            };
+        } else if (remainingTickets <= totalTickets * 0.3) { // Less than 30% remaining
+            return {
+                severity: 'info',
+                title: 'Selling Fast',
+                message: `${remainingTickets} tickets remaining`
+            };
+        } else {
+            return {
+                severity: 'success',
+                title: 'Available',
+                message: 'Tickets are available'
+            };
         }
-    }, [eventId]);
+    };
 
-    if (loading) return <p>Loading ticket information...</p>;
-    if (error) return <p className="text-red-500">{error}</p>;
-    if (!event) return <p>No event information available</p>;
-
-    const isAvailable = event.remainingTickets > 0;
+    const status = getAvailabilityStatus();
 
     return (
-        <div className="ticket-availability">
-            {isAvailable ? (
-                <div className="text-green-600">
-                    <p><span className="font-bold">{event.remainingTickets}</span> tickets available</p>
-                </div>
-            ) : (
-                <div className="text-red-600">
-                    <p>Sold Out</p>
-                </div>
-            )}
-        </div>
+        <Box sx={{ mb: 3 }}>
+            <Alert severity={status.severity} sx={{ mb: 1 }}>
+                <AlertTitle>{status.title}</AlertTitle>
+                {status.message}
+            </Alert>
+            
+            <Box sx={{ mt: 2 }}>
+                <Box display="flex" justifyContent="space-between" mb={0.5}>
+                    <Typography variant="body2" color="text.secondary">
+                        {soldTickets} sold
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        {remainingTickets} remaining
+                    </Typography>
+                </Box>
+                <LinearProgress
+                    variant="determinate"
+                    value={100 - availabilityPercentage}
+                    color={status.severity === 'error' ? 'error' : 'primary'}
+                    sx={{ height: 8, borderRadius: 4 }}
+                />
+            </Box>
+        </Box>
     );
-}
+};
 
 export default TicketAvailability;
