@@ -336,23 +336,12 @@ const userController = {
   },
   getCurrentUserBookings: async (req, res) => {
     try {
-      // Ensure the user object exists in the request
       if (!req.user || !req.user.userId) {
         return res.status(401).json({ message: "Unauthorized access" });
       }
-
-      const userId = req.user.userId; // Get the user ID from the request object
-
-      // Fetch bookings for the current user and populate event details
+      const userId = req.user.userId;
       const bookings = await Booking.find({ user: userId }).populate("event");
-
-      // Check if bookings exist
-      if (!bookings || bookings.length === 0) {
-        return res
-          .status(404)
-          .json({ message: "No bookings found for this user" });
-      }
-
+      // Always return 200 with an array (even if empty)
       return res.status(200).json(bookings);
     } catch (error) {
       console.error("Error fetching user bookings:", error);
