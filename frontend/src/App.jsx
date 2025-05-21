@@ -13,6 +13,7 @@ import UserBooking from "./pages/User/UserBooking.jsx";
 import AdminUsersPage from "./pages/Admin/AdminUsersPage.jsx";
 import UserRoleUpdate from "./pages/Admin/UpdateUserRoleModal.jsx";
 import ConfirmationDialog from "./pages/Admin/ConfirmationDialog.jsx";
+import UnauthorizedPage from "./pages/Auth/UnauthorizedPage.jsx";
 function App() {
   return (
     <>
@@ -33,6 +34,7 @@ function App() {
           path="/admin/users/delete/:userId"
           element={<ConfirmationDialog />}
         />
+        <Route path="/unauthorized" element={<UnauthorizedPage />} />
         {/* Add more routes as needed */}
       </Routes>
     </>
