@@ -7,6 +7,7 @@ import Login from "./pages/Auth/login.jsx";
 import Contact from "./components/Contact.jsx";
 import Admin from "./pages/Admin/Admin.jsx";
 import CreateEvent from "./pages/Event/CreateEvent.jsx";
+import UserBookingsPage from "./pages/Booking/UserBookingsPage.jsx";
 function App() {
   return (
     <>
@@ -18,6 +19,7 @@ function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/AdminPage" element={<Admin />} />
         <Route path="/createEvent" element={<CreateEvent />} />
+        <Route path="/bookings" element={<UserBookingsPage />} />
       </Routes>
     </>
   );
