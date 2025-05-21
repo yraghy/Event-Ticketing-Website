@@ -1,18 +1,26 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from 'react-router-dom';
+import {
+    Box,
+    Typography,
+    Button,
+    TextField,
+    IconButton,
+    Paper,
+    Alert,
+    CircularProgress,
+    Divider
+} from '@mui/material';
 import axios from 'axios';
 import { toast } from 'react-toastify';
-import Loader from '../../components/Loader';
-import './BookTicketForm.css';
 
-const BookTicketForm = ({event, onBookingComplete}) => {
+const BookTicketForm = ({ event, onBookingComplete }) => {
     const navigate = useNavigate();
-
     const [numberOfTickets, setNumberOfTickets] = useState(1);
     const [loading, setLoading] = useState(false);
     const [totalPrice, setTotalPrice] = useState(event.ticketPricing);
 
-    //Check if logged in (verify token existence)
+    // Check if logged in (verify token existence)
     const isLoggedIn = localStorage.getItem('token') !== null;
 
     useEffect(() => {
@@ -20,13 +28,13 @@ const BookTicketForm = ({event, onBookingComplete}) => {
     }, [numberOfTickets, event.ticketPricing]);
 
     const decreaseQuantity = () => {
-        if(numberOfTickets > 1){
+        if (numberOfTickets > 1) {
             setNumberOfTickets(numberOfTickets - 1);
         }
     };
 
     const increaseQuantity = () => {
-        if(numberOfTickets < event.remainingTickets){
+        if (numberOfTickets < event.remainingTickets) {
             setNumberOfTickets(numberOfTickets + 1);
         } else {
             toast.warning(`Only ${event.remainingTickets} tickets available`);
@@ -36,9 +44,9 @@ const BookTicketForm = ({event, onBookingComplete}) => {
     const handleQuantityChange = (e) => {
         const value = parseInt(e.target.value);
 
-        if(isNaN(value) || value < 1) {
+        if (isNaN(value) || value < 1) {
             setNumberOfTickets(1);
-        } else if(value > event.remainingTickets) {
+        } else if (value > event.remainingTickets) {
             setNumberOfTickets(event.remainingTickets);
             toast.warning(`Only ${event.remainingTickets} tickets available`);
         } else {
@@ -49,7 +57,7 @@ const BookTicketForm = ({event, onBookingComplete}) => {
     const handleBookTicket = async (e) => {
         e.preventDefault();
 
-        if(!isLoggedIn) {
+        if (!isLoggedIn) {
             toast.error("Please log in to book tickets");
             navigate('/login');
             return;
@@ -62,21 +70,16 @@ const BookTicketForm = ({event, onBookingComplete}) => {
 
         setLoading(true);
 
-        try{
+        try {
             const response = await axios.post('/api/bookings', {
                 eventId: event._id,
                 numberOfTickets: numberOfTickets
-            }, {
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem('token')}`
-                }
             });
 
             toast.success('Booking Successful!');
-
             setNumberOfTickets(1);
 
-            if(onBookingComplete) {
+            if (onBookingComplete) {
                 onBookingComplete(response.data);
             }
 
@@ -84,11 +87,11 @@ const BookTicketForm = ({event, onBookingComplete}) => {
         } catch (error) {
             console.error('Booking error: ', error);
 
-            if(error.response && error.response.data) {
+            if (error.response?.data) {
                 toast.error(error.response.data.message || 'Failed to book tickets');
 
                 // Redirect to login if unauthorized
-                if(error.response.status === 401) {
+                if (error.response.status === 401) {
                     navigate("/login");
                 }
             } else {
@@ -99,86 +102,109 @@ const BookTicketForm = ({event, onBookingComplete}) => {
         }
     };
 
-    if(event.remainingTickets === 0) {
+    if (event.remainingTickets === 0) {
         return (
-            <div className="book-ticket-form sold-out">
-                <h3>Sold Out</h3>
-                <p>Sorry, there are no more tickets available for this event!</p>
-            </div>
+            <Paper elevation={3} sx={{ p: 3, mb: 2 }}>
+                <Typography variant="h6" color="error" gutterBottom>
+                    Sold Out
+                </Typography>
+                <Typography variant="body1">
+                    Sorry, there are no more tickets available for this event!
+                </Typography>
+            </Paper>
         );
     }
 
     return (
-        <div className="book-ticket-form">
-            <h3>Book Tickets</h3>
+        <Paper elevation={3} sx={{ p: 3, mb: 2 }}>
+            <Typography variant="h6" gutterBottom>
+                Book Tickets
+            </Typography>
 
             {/* Show available tickets */}
-            <div className="availability-info">
+            <Box mb={2}>
                 {event.remainingTickets > 10 ? (
-                    <p>Tickets available <span className="accent-badge">In Stock</span></p>
+                    <Alert severity="success">
+                        Tickets available
+                    </Alert>
                 ) : (
-                    <p className="limited-tickets">Only {event.remainingTickets} tickets left!</p>
+                    <Alert severity="warning">
+                        Only {event.remainingTickets} tickets left!
+                    </Alert>
                 )}
-            </div>
+            </Box>
 
             <form onSubmit={handleBookTicket}>
-                <div className="price-info">
-                    <span className="ticket-price">${event.ticketPricing.toFixed(2)}</span> per ticket
-                </div>
+                <Box mb={3}>
+                    <Typography variant="subtitle1" gutterBottom>
+                        Price: ${event.ticketPricing.toFixed(2)} per ticket
+                    </Typography>
+                </Box>
 
-                <div className="quantity-selector">
-                    <label htmlFor="quantity">Number of Tickets:</label>
-                    <div className="quantity-controls">
-                        <button
-                            type="button"
-                            className="quantity-btn"
+                <Box mb={3}>
+                    <Typography variant="subtitle1" gutterBottom>
+                        Number of Tickets:
+                    </Typography>
+                    <Box display="flex" alignItems="center" gap={1}>
+                        <IconButton
                             onClick={decreaseQuantity}
-                            disabled={numberOfTickets <= 1}
-                            aria-label="Decrease quantity"
+                            disabled={numberOfTickets <= 1 || loading}
+                            size="small"
                         >
-                            -
-                        </button>
-                        <input
-                            id="quantity"
+                            −
+                        </IconButton>
+                        <TextField
                             type="number"
-                            min="1"
-                            max={event.remainingTickets}
                             value={numberOfTickets}
                             onChange={handleQuantityChange}
-                            aria-label="Ticket quantity"
+                            inputProps={{
+                                min: 1,
+                                max: event.remainingTickets,
+                                style: { textAlign: 'center' }
+                            }}
+                            sx={{ width: '80px' }}
                         />
-                        <button
-                            type="button"
-                            className="quantity-btn"
+                        <IconButton
                             onClick={increaseQuantity}
-                            disabled={numberOfTickets >= event.remainingTickets}
-                            aria-label="Increase quantity"
+                            disabled={numberOfTickets >= event.remainingTickets || loading}
+                            size="small"
                         >
                             +
-                        </button>
-                    </div>
-                </div>
+                        </IconButton>
+                    </Box>
+                </Box>
 
-                <div className="total-section">
-                    <div className="total-label">Total Price:</div>
-                    <div className="total-price">${totalPrice.toFixed(2)}</div>
-                </div>
+                <Divider sx={{ my: 2 }} />
 
-                <button
-                    type="submit"
-                    className="book-btn"
-                    disabled={loading || !isLoggedIn}
-                >
-                    {loading ? <Loader size="small" /> : 'Book Now'}
-                </button>
+                <Box mb={3} display="flex" justifyContent="space-between" alignItems="center">
+                    <Typography variant="h6">
+                        Total Price:
+                    </Typography>
+                    <Typography variant="h6" color="primary">
+                        ${totalPrice.toFixed(2)}
+                    </Typography>
+                </Box>
+
+                <Box>
+                    {!isLoggedIn ? (
+                        <Alert severity="info" sx={{ mb: 2 }}>
+                            Please <Button color="primary" onClick={() => navigate('/login')}>log in</Button> to book tickets
+                        </Alert>
+                    ) : (
+                        <Button
+                            type="submit"
+                            variant="contained"
+                            color="primary"
+                            fullWidth
+                            disabled={loading}
+                            sx={{ py: 1.5 }}
+                        >
+                            {loading ? <CircularProgress size={24} /> : 'Book Now'}
+                        </Button>
+                    )}
+                </Box>
             </form>
-
-            {!isLoggedIn && (
-                <div className="login-prompt">
-                    <p>Please <a href="/login">log in</a> to book tickets</p>
-                </div>
-            )}
-        </div>
+        </Paper>
     );
 };
 

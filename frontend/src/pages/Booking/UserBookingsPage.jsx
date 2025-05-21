@@ -1,173 +1,125 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import {
+    Container,
+    Typography,
+    Box,
+    Grid,
+    CircularProgress,
+    Alert,
+    Button
+} from '@mui/material';
 import axios from 'axios';
 import { toast } from 'react-toastify';
-import Loader from '../../components/Loader.jsx';
-import '../../stylesheets/UserBookingsPage.css';
-import TicketAvailability from "./TicketAvailability.jsx";
-import PaymentSummary from "./PaymentSummary.jsx";
-import BookingDetails from "./BookingDetails.jsx";
+import BookingCard from './BookingCard';
+import CancelBookingModal from './CancelBookingModal';
 
 const UserBookingsPage = () => {
     const [bookings, setBookings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [cancelingBookingId, setCancelingBookingId] = useState(null);
+    const [selectedBooking, setSelectedBooking] = useState(null);
+    const [cancelModalOpen, setCancelModalOpen] = useState(false);
+    const [cancelLoading, setCancelLoading] = useState(false);
 
-    // Fetch all bookings for the current user
     useEffect(() => {
-        const fetchUserBookings = async () => {
-            try {
-                const response = await axios.get('/api/bookings/user', {
-                    headers: {
-                        Authorization: `Bearer ${localStorage.getItem('token')}`
-                    }
-                });
-                setBookings(response.data);
-            } catch (err) {
-                console.error('Error fetching user bookings:', err);
-                setError('Failed to load your bookings');
-                toast.error('Could not load your bookings');
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchUserBookings();
+        fetchBookings();
     }, []);
 
-    // Handle booking cancellation
-    const handleCancelBooking = async (bookingId) => {
-        // Set the canceling booking ID to show loading state
-        setCancelingBookingId(bookingId);
-
+    const fetchBookings = async () => {
         try {
-            // Make API call to cancel booking
-            await axios.put(`/api/bookings/${bookingId}/cancel`, {}, {
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem('token')}`
-                }
-            });
-
-            // Update local state to reflect cancellation
-            setBookings(prevBookings =>
-                prevBookings.map(booking =>
-                    booking._id === bookingId ? { ...booking, status: 'canceled' } : booking
-                )
-            );
-
-            toast.success('Booking canceled successfully');
+            const response = await axios.get('/api/bookings/user');
+            const bookingsData = response.data.bookings || response.data || [];
+            setBookings(Array.isArray(bookingsData) ? bookingsData : []);
+            setError(null);
         } catch (err) {
-            console.error('Error canceling booking:', err);
-            toast.error(err.response?.data?.message || 'Failed to cancel booking');
+            console.error('Error fetching bookings:', err);
+            setBookings([]);
+            setError(err.response?.data?.message || 'Failed to fetch bookings');
         } finally {
-            setCancelingBookingId(null);
+            setLoading(false);
         }
     };
 
-    // Format date for display
-    const formatDate = (dateString) => {
-        const options = {
-            weekday: 'short',
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        };
-        return new Date(dateString).toLocaleDateString('en-US', options);
+    const handleCancelClick = (booking) => {
+        setSelectedBooking(booking);
+        setCancelModalOpen(true);
     };
 
-    if (loading) return <Loader />;
+    const handleCancelConfirm = async () => {
+        if (!selectedBooking) return;
 
-    if (error) {
-        return (
-            <div className="error-container">
-                <h2>Error</h2>
-                <p>{error}</p>
-            </div>
-        );
-    }
+        setCancelLoading(true);
+        try {
+            await axios.patch(`/api/bookings/${selectedBooking._id}/cancel`);
+            toast.success('Booking cancelled successfully');
+            fetchBookings();
+            setCancelModalOpen(false);
+        } catch (err) {
+            console.error('Error cancelling booking:', err);
+            toast.error(err.response?.data?.message || 'Failed to cancel booking');
+        } finally {
+            setCancelLoading(false);
+        }
+    };
 
-    if (bookings.length === 0) {
+    if (loading) {
         return (
-            <div className="no-bookings-container">
-                <h2>My Bookings</h2>
-                <div className="no-bookings-message">
-                    <p>You don't have any bookings yet.</p>
-                    <Link to="/events" className="browse-events-btn">Browse Events</Link>
-                </div>
-            </div>
+            <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+                <CircularProgress />
+            </Box>
         );
     }
 
     return (
-        <div className="user-bookings-container">
-            <h2>My Bookings</h2>
+        <Container maxWidth="lg">
+            <Box my={4}>
+                <Typography variant="h4" gutterBottom>
+                    My Bookings
+                </Typography>
 
-            <div className="bookings-list">
-                {bookings.map(booking => (
-                    <div
-                        key={booking._id}
-                        className={`booking-card ${booking.status === 'canceled' ? 'canceled' : ''}`}
-                    >
-                        <div className="booking-header">
-                            <div className="booking-status">
-                                {booking.status === 'confirmed' && (
-                                    <span className="status-badge confirmed">Confirmed</span>
-                                )}
-                                {booking.status === 'canceled' && (
-                                    <span className="status-badge canceled">Canceled</span>
-                                )}
-                            </div>
-                            <div className="booking-date">
-                                Booked on: {new Date(booking.createdAt).toLocaleDateString()}
-                            </div>
-                        </div>
+                {error && (
+                    <Alert severity="error" sx={{ mb: 3 }}>
+                        {error}
+                    </Alert>
+                )}
 
-                        <div className="booking-event-details">
-                            <h3>{booking.event.title}</h3>
-                            <div className="event-datetime">
-                                <FaCalendarAlt /> {formatDate(booking.event.date)}
-                            </div>
-                            <div className="event-location">
-                                <FaMapMarkerAlt /> {booking.event.location}
-                            </div>
-                        </div>
+                {!Array.isArray(bookings) || bookings.length === 0 ? (
+                    <Box textAlign="center" py={4}>
+                        <Alert severity="info" sx={{ mb: 3 }}>
+                            You haven't made any bookings yet.
+                        </Alert>
+                        <Button
+                            component={Link}
+                            to="/"
+                            variant="contained"
+                            color="primary"
+                        >
+                            Browse Events
+                        </Button>
+                    </Box>
+                ) : (
+                    <Grid container spacing={3}>
+                        {bookings.map((booking) => (
+                            <Grid item xs={12} key={booking._id}>
+                                <BookingCard
+                                    booking={booking}
+                                    onCancel={() => handleCancelClick(booking)}
+                                />
+                            </Grid>
+                        ))}
+                    </Grid>
+                )}
+            </Box>
 
-                        <div className="booking-details">
-                            <div className="tickets-info">
-                                <span className="ticket-count">{booking.numberOfTicketsBooked}</span> tickets
-                            </div>
-                            <div className="price-info">
-                                Total: <span className="total-price">${booking.totalPrice.toFixed(2)}</span>
-                            </div>
-                        </div>
-
-                        <div className="booking-actions">
-                            <Link
-                                to={`/events/${booking.event._id}`}
-                                className="view-event-btn"
-                            >
-                                View Event
-                            </Link>
-
-                            {booking.status === 'confirmed' && (
-                                <button
-                                    className="cancel-booking-btn"
-                                    onClick={() => handleCancelBooking(booking._id)}
-                                    disabled={cancelingBookingId === booking._id}
-                                >
-                                    {cancelingBookingId === booking._id
-                                        ? <Loader size="small" />
-                                        : 'Cancel Booking'}
-                                </button>
-                            )}
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
+            <CancelBookingModal
+                open={cancelModalOpen}
+                onClose={() => setCancelModalOpen(false)}
+                onConfirm={handleCancelConfirm}
+                booking={selectedBooking}
+                loading={cancelLoading}
+            />
+        </Container>
     );
 };
 
