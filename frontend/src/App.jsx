@@ -15,6 +15,7 @@ import UserRoleUpdate from "./pages/Admin/UpdateUserRoleModal.jsx";
 import ConfirmationDialog from "./pages/Admin/ConfirmationDialog.jsx";
 import UnauthorizedPage from "./pages/Auth/UnauthorizedPage.jsx";
 import AdminEventsPage from "./pages/Admin/AdminEventsPage.jsx";
+import EventDetails from "./pages/Event/EventDetails.jsx";
 function App() {
   return (
     <>
@@ -37,6 +38,7 @@ function App() {
         />
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
         <Route path="/admin/events" element={<AdminEventsPage />} />
+        <Route path="admin/events/:eventId" element={<EventDetails />} />
         {/* Add more routes as needed */}
       </Routes>
     </>

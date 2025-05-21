@@ -1,3 +1,4 @@
+/* CSS for the card layout */
 .events-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -94,18 +95,41 @@
   padding: 15px;
   border-top: 1px solid #eaecef;
   display: flex;
-  justify-content: flex-end;
+  gap: 10px;
+  justify-content: space-between;
 }
 
-.btn-edit {
-  background-color: #e3f2fd;
-  color: #1976d2;
+.btn-view {
+  background-color: #e8f5e9;
+  color: #2e7d32;
+  flex: 1;
   border: none;
   padding: 8px 16px;
   border-radius: 4px;
   cursor: pointer;
   display: flex;
   align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.btn-view:hover {
+  background-color: #c8e6c9;
+}
+
+.btn-edit {
+  background-color: #e3f2fd;
+  color: #1976d2;
+  flex: 1;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 6px;
   font-weight: 500;
   transition: background-color 0.2s;
@@ -127,4 +151,26 @@
 
 .pagination {
   margin-top: 30px;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+
+.pagination button {
+  background-color: #fff;
+  border: 1px solid #ddd;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.pagination button.active {
+  background-color: #1976d2;
+  color: white;
+  border-color: #1976d2;
+}
+
+.pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
