@@ -1,7 +1,31 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-import "../../stylesheets/CreateEvent.css";
+import {
+  Container,
+  Paper,
+  Typography,
+  TextField,
+  Button,
+  Box,
+  Alert,
+  MenuItem,
+  CircularProgress,
+  InputAdornment
+} from "@mui/material";
+import { toast } from 'react-toastify';
+import axios from "../../config/axios";
+
+const CATEGORIES = [
+  "Conference",
+  "Workshop",
+  "Concert",
+  "Exhibition",
+  "Sport",
+  "Other"
+];
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const ALLOWED_FILE_TYPES = ['image/jpeg', 'image/png', 'image/gif'];
 
 function CreateEvent() {
   const navigate = useNavigate();
@@ -11,12 +35,64 @@ function CreateEvent() {
     date: "",
     location: "",
     category: "",
-    ticketPricing: 0,
-    totalTickets: 0,
+    ticketPricing: "",
+    totalTickets: "",
   });
   const [image, setImage] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  // Check authentication on component mount
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    
+    console.log("Auth state:", { 
+      hasToken: !!token, 
+      user,
+      role: user.role 
+    });
+
+    if (!token) {
+      toast.error("You must be logged in to create an event");
+      navigate("/login");
+      return;
+    }
+
+    if (user.role !== "Organizer") {
+      toast.error("Only organizers can create events");
+      navigate("/");
+      return;
+    }
+  }, [navigate]);
+
+  const validateForm = () => {
+    if (!formData.title?.trim()) {
+      setError("Event title is required");
+      return false;
+    }
+    if (!formData.date) {
+      setError("Event date is required");
+      return false;
+    }
+    if (new Date(formData.date) < new Date()) {
+      setError("Event date cannot be in the past");
+      return false;
+    }
+    if (!formData.location?.trim()) {
+      setError("Location is required");
+      return false;
+    }
+    if (!formData.ticketPricing || Number(formData.ticketPricing) < 0) {
+      setError("Please enter a valid ticket price");
+      return false;
+    }
+    if (!formData.totalTickets || Number(formData.totalTickets) < 1) {
+      setError("Please enter a valid number of tickets");
+      return false;
+    }
+    return true;
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -27,183 +103,233 @@ function CreateEvent() {
   };
 
   const handleImageChange = (e) => {
-    setImage(e.target.files[0]);
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!ALLOWED_FILE_TYPES.includes(file.type)) {
+      setError("Please upload an image file (JPEG, PNG, or GIF)");
+      return;
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      setError("File size should be less than 5MB");
+      return;
+    }
+
+    setImage(file);
+    setError(null);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError(null);
 
-    // Validation
-    if (
-      !formData.title ||
-      !formData.date ||
-      !formData.location ||
-      !formData.ticketPricing ||
-      !formData.totalTickets
-    ) {
-      setError("Please fill all required fields");
-      return;
-    }
+    if (!validateForm()) return;
 
-    // Create form data for image upload
-    const eventData = new FormData();
-    Object.keys(formData).forEach((key) => {
-      eventData.append(key, formData[key]);
-    });
+    // Convert form data to proper format
+    const eventPayload = {
+      title: formData.title,
+      description: formData.description || "",
+      date: formData.date,
+      location: formData.location,
+      category: formData.category || "Other",
+      ticketPricing: Number(formData.ticketPricing),
+      totalTickets: Number(formData.totalTickets),
+    };
 
-    // Add image if selected
-    if (image) {
-      eventData.append("image", image);
-    }
-
-    // Get token and user ID
     const token = localStorage.getItem("token");
-
     if (!token) {
-      setError("You must be logged in to create an event");
-      setTimeout(() => navigate("/login"), 2000);
+      toast.error("You must be logged in to create an event");
+      navigate("/login");
       return;
     }
 
     setLoading(true);
 
     try {
-      const response = await axios.post(
-        "http://localhost:8000/api/v1/events",
-        eventData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
+      console.log("Submitting event data:", eventPayload);
+      const response = await axios.post("/events", eventPayload);
 
-      console.log("Event created:", response.data);
-      setLoading(false);
-      navigate("/events"); // Redirect to events page
+      console.log("Event creation response:", response.data);
+      toast.success("Event created successfully! It will be visible after admin approval.");
+      
+      // Clear form
+      setFormData({
+        title: "",
+        description: "",
+        date: "",
+        location: "",
+        category: "",
+        ticketPricing: "",
+        totalTickets: "",
+      });
+      setImage(null);
+      
+      // Navigate after a short delay to allow the user to see the success message
+      setTimeout(() => {
+        navigate("/events");
+      }, 1500);
     } catch (err) {
-      console.error("Error creating event:", err);
+      console.error("Error creating event:", {
+        error: err,
+        response: err.response?.data,
+        status: err.response?.status,
+        headers: err.response?.headers
+      });
       setError(err.response?.data?.message || "Failed to create event");
+      toast.error(err.response?.data?.message || "Failed to create event");
+    } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="create-event-container">
-      <h1>Create New Event</h1>
+    <Container maxWidth="md">
+      <Box my={4}>
+        <Paper elevation={3} sx={{ p: 4 }}>
+          <Typography variant="h4" gutterBottom align="center">
+            Create New Event
+          </Typography>
 
-      {error && <div className="error-message">{error}</div>}
+          {error && (
+            <Alert severity="error" sx={{ mb: 3 }}>
+              {error}
+            </Alert>
+          )}
 
-      <form onSubmit={handleSubmit} className="event-form">
-        <div className="form-group">
-          <label htmlFor="title">Event Title *</label>
-          <input
-            type="text"
-            name="title"
-            id="title"
-            value={formData.title}
-            onChange={handleChange}
-            required
-          />
-        </div>
+          <form onSubmit={handleSubmit}>
+            <Box display="flex" flexDirection="column" gap={3}>
+              <TextField
+                label="Event Title"
+                name="title"
+                value={formData.title}
+                onChange={handleChange}
+                required
+                fullWidth
+              />
 
-        <div className="form-group">
-          <label htmlFor="description">Description</label>
-          <textarea
-            name="description"
-            id="description"
-            value={formData.description}
-            onChange={handleChange}
-            rows="4"
-          />
-        </div>
+              <TextField
+                label="Description"
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                multiline
+                rows={4}
+                fullWidth
+              />
 
-        <div className="form-group">
-          <label htmlFor="date">Event Date *</label>
-          <input
-            type="datetime-local"
-            name="date"
-            id="date"
-            value={formData.date}
-            onChange={handleChange}
-            required
-          />
-        </div>
+              <TextField
+                label="Event Date & Time"
+                name="date"
+                type="datetime-local"
+                value={formData.date}
+                onChange={handleChange}
+                required
+                fullWidth
+                InputLabelProps={{
+                  shrink: true,
+                }}
+                inputProps={{
+                  min: new Date().toISOString().slice(0, 16)
+                }}
+              />
 
-        <div className="form-group">
-          <label htmlFor="location">Location *</label>
-          <input
-            type="text"
-            name="location"
-            id="location"
-            value={formData.location}
-            onChange={handleChange}
-            required
-          />
-        </div>
+              <TextField
+                label="Location"
+                name="location"
+                value={formData.location}
+                onChange={handleChange}
+                required
+                fullWidth
+              />
 
-        <div className="form-group">
-          <label htmlFor="category">Category</label>
-          <select
-            name="category"
-            id="category"
-            value={formData.category}
-            onChange={handleChange}
-          >
-            <option value="">Select a category</option>
-            <option value="Conference">Conference</option>
-            <option value="Workshop">Workshop</option>
-            <option value="Concert">Concert</option>
-            <option value="Exhibition">Exhibition</option>
-            <option value="Sport">Sport</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
+              <TextField
+                select
+                label="Category"
+                name="category"
+                value={formData.category}
+                onChange={handleChange}
+                fullWidth
+              >
+                <MenuItem value="">
+                  <em>Select a category</em>
+                </MenuItem>
+                {CATEGORIES.map((category) => (
+                  <MenuItem key={category} value={category}>
+                    {category}
+                  </MenuItem>
+                ))}
+              </TextField>
 
-        <div className="form-group">
-          <label htmlFor="ticketPricing">Ticket Price ($) *</label>
-          <input
-            type="number"
-            name="ticketPricing"
-            id="ticketPricing"
-            value={formData.ticketPricing}
-            onChange={handleChange}
-            min="0"
-            step="0.01"
-            required
-          />
-        </div>
+              <TextField
+                label="Ticket Price"
+                name="ticketPricing"
+                type="number"
+                value={formData.ticketPricing}
+                onChange={handleChange}
+                required
+                fullWidth
+                InputProps={{
+                  startAdornment: <InputAdornment position="start">$</InputAdornment>,
+                  inputProps: { min: 0, step: 0.01 }
+                }}
+              />
 
-        <div className="form-group">
-          <label htmlFor="totalTickets">Total Available Tickets *</label>
-          <input
-            type="number"
-            name="totalTickets"
-            id="totalTickets"
-            value={formData.totalTickets}
-            onChange={handleChange}
-            min="1"
-            required
-          />
-        </div>
+              <TextField
+                label="Total Available Tickets"
+                name="totalTickets"
+                type="number"
+                value={formData.totalTickets}
+                onChange={handleChange}
+                required
+                fullWidth
+                InputProps={{
+                  inputProps: { min: 1 }
+                }}
+              />
 
-        <div className="form-group">
-          <label htmlFor="image">Event Image</label>
-          <input
-            type="file"
-            name="image"
-            id="image"
-            onChange={handleImageChange}
-            accept="image/*"
-          />
-        </div>
+              <Box>
+                <input
+                  accept="image/*"
+                  style={{ display: 'none' }}
+                  id="image-upload"
+                  type="file"
+                  onChange={handleImageChange}
+                />
+                <label htmlFor="image-upload">
+                  <Button variant="outlined" component="span" fullWidth>
+                    Upload Event Image
+                  </Button>
+                </label>
+                {image && (
+                  <Typography variant="caption" display="block" mt={1}>
+                    Selected file: {image.name}
+                  </Typography>
+                )}
+              </Box>
 
-        <button type="submit" className="submit-btn" disabled={loading}>
-          {loading ? "Creating..." : "Create Event"}
-        </button>
-      </form>
-    </div>
+              <Button
+                type="submit"
+                variant="contained"
+                color="primary"
+                size="large"
+                disabled={loading}
+                fullWidth
+              >
+                {loading ? (
+                  <>
+                    <CircularProgress size={24} sx={{ mr: 1 }} />
+                    Creating Event...
+                  </>
+                ) : (
+                  "Create Event"
+                )}
+              </Button>
+            </Box>
+          </form>
+        </Paper>
+      </Box>
+    </Container>
   );
 }
 
