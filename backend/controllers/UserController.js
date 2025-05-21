@@ -8,6 +8,7 @@ import crypto from "crypto";
 import Session from "../models/sessionModel.js";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
+import { v2 as cloudinary } from "cloudinary";
 dotenv.config();
 
 const secretKey = process.env.SECRET_KEY;
@@ -204,7 +205,16 @@ const userController = {
   },
   //get current user's profile
   getCurrentUser: async (req, res) => {
-    res.send(req.user);
+    try {
+      const user = await userModel.findById(req.user.userId).select("-password"); // Exclude the password
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.status(200).json(user);
+    } catch (error) {
+      console.error("Error fetching user profile:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
   },
   //get a certain user's details (using ID)
   getUser: async (req, res) => {
@@ -218,24 +228,35 @@ const userController = {
   //update current user's profile
   updateCurrentUser: async (req, res) => {
     try {
-      const userId = req.user.userId; // Get the user ID from the request object
+      // Ensure the user is authenticated
+      if (!req.user || !req.user.userId) {
+        return res.status(401).json({ message: "Unauthorized access" });
+      }
+
+      const userId = req.user.userId;
       const { name, email, password, profilePicture } = req.body;
 
+      // Validate input
+      if (!name && !email && !password && !profilePicture) {
+        return res.status(400).json({ message: "No fields to update provided" });
+      }
+
       const updateData = {};
-      if (name) updateData.name = name;
-      if (email) updateData.email = email;
+      if (name) updateData.name = name.trim();
+      if (email) updateData.email = email.trim();
       if (profilePicture) updateData.profilePicture = profilePicture;
 
       if (password) {
+        if (password.length < 6) {
+          return res.status(400).json({ message: "Password must be at least 6 characters long" });
+        }
         updateData.password = await bcrypt.hash(password, 10);
       }
 
-      // Use userModel instead of User
+      // Update the user
       const updatedUser = await userModel
-        .findByIdAndUpdate(userId, updateData, {
-          new: true,
-        })
-        .select("-password");
+          .findByIdAndUpdate(userId, updateData, { new: true })
+          .select("-password");
 
       if (!updatedUser) {
         return res.status(404).json({ message: "User not found" });
@@ -245,8 +266,9 @@ const userController = {
         user: updatedUser,
         message: "Profile updated successfully",
       });
-    } catch (e) {
-      return res.status(500).json({ message: e.message });
+    } catch (error) {
+      console.error("Error updating user profile:", error);
+      return res.status(500).json({ message: "Internal server error" });
     }
   },
   //update a user's role
@@ -314,23 +336,12 @@ const userController = {
   },
   getCurrentUserBookings: async (req, res) => {
     try {
-      // Ensure the user object exists in the request
       if (!req.user || !req.user.userId) {
         return res.status(401).json({ message: "Unauthorized access" });
       }
-
-      const userId = req.user.userId; // Get the user ID from the request object
-
-      // Fetch bookings for the current user and populate event details
+      const userId = req.user.userId;
       const bookings = await Booking.find({ user: userId }).populate("event");
-
-      // Check if bookings exist
-      if (!bookings || bookings.length === 0) {
-        return res
-          .status(404)
-          .json({ message: "No bookings found for this user" });
-      }
-
+      // Always return 200 with an array (even if empty)
       return res.status(200).json(bookings);
     } catch (error) {
       console.error("Error fetching user bookings:", error);
@@ -401,5 +412,38 @@ const userController = {
       return res.status(500).json({ message: error.message });
     }
   },
+
+ // upload profile picture
+  uploadProfilePicture : async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const result = await cloudinary.uploader.upload(req.file.path, {
+        folder: "profile_pictures",
+      });
+
+      const userId = req.user.userId;
+      const updatedUser = await userModel.findByIdAndUpdate(
+          userId,
+          { profilePicture: result.secure_url },
+          { new: true }
+      );
+
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.status(200).json({
+        message: "Profile picture uploaded successfully",
+        profilePicture: result.secure_url,
+      });
+    } catch (error) {
+      console.error("Error uploading profile picture:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  },
+
 };
 export default userController;

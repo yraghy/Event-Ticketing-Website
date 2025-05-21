@@ -1,7 +1,9 @@
 import express from "express";
 import userController from "../controllers/UserController.js";
+import authenticationMiddleware from "../middleware/authenticationMiddleware.js";
 
 const router = express.Router();
+
 // Register a user
 router.post("/register", userController.register);
 
