@@ -187,6 +187,17 @@
     transition: border-color 0.3s ease;
 }
 
+.info-message {
+    color: #2563eb;
+    background-color: #dbeafe;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin: 1rem auto;
+    text-align: center;
+    max-width: 600px;
+    font-weight: 500;
+}
+
 .form-group input:focus,
 .form-group textarea:focus {
     outline: none;
@@ -330,5 +341,53 @@
 
     .form-actions button {
         width: 100%;
+    }
+
+    .bookings-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2rem;
+        margin-top: 2rem;
+        justify-content: center;
+    }
+    .booking-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        padding: 1.5rem 2rem;
+        min-width: 320px;
+        max-width: 400px;
+        transition: box-shadow 0.2s;
+    }
+    .booking-card:hover {
+        box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+    }
+    .booking-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    .booking-event-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+    .booking-status {
+        padding: 0.2rem 0.7rem;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+    .status-confirmed { background: #e6ffed; color: #1a7f37; }
+    .status-pending { background: #fffbe6; color: #b38600; }
+    .status-canceled { background: #ffeaea; color: #d32f2f; }
+    .booking-details > div {
+        margin-bottom: 0.5rem;
+    }
+    .profile-title {
+        text-align: center;
+        margin-top: 2rem;
+        font-size: 2rem;
+        font-weight: 700;
     }
 }
