@@ -11,6 +11,8 @@ import Profile from "./pages/User/ProfilePage.jsx";
 import UpdateProfileForm from "./pages/User/UpdateProfileForm";
 import UserBooking from "./pages/User/UserBooking.jsx";
 import AdminUsersPage from "./pages/Admin/AdminUsersPage.jsx";
+import UserRoleUpdate from "./pages/Admin/UpdateUserRoleModal.jsx";
+import ConfirmationDialog from "./pages/Admin/ConfirmationDialog.jsx";
 function App() {
   return (
     <>
@@ -26,6 +28,11 @@ function App() {
         <Route path="/profile/edit" element={<UpdateProfileForm />} />
         <Route path="/your-bookings" element={<UserBooking />} />
         <Route path="/admin/users" element={<AdminUsersPage />} />
+        <Route path="/admin/users/edit/:userId" element={<UserRoleUpdate />} />
+        <Route
+          path="/admin/users/delete/:userId"
+          element={<ConfirmationDialog />}
+        />
         {/* Add more routes as needed */}
       </Routes>
     </>

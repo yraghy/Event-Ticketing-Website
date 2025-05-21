@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import "../../stylesheets/AdminUsersPage.css"; // You'll need to create this CSS file
+import "../../stylesheets/AdminUsersPage.css";
 
 const AdminUsersPage = () => {
   const [users, setUsers] = useState([]);
@@ -31,6 +31,18 @@ const AdminUsersPage = () => {
 
     fetchUsers();
   }, [navigate]);
+
+  const handleUpdateRole = (user) => {
+    navigate(`/admin/users/edit/${user._id}`, {
+      state: { user },
+    });
+  };
+
+  const handleDeleteUser = (user) => {
+    navigate(`/admin/users/delete/${user._id}`, {
+      state: { user },
+    });
+  };
 
   if (loading) {
     return (
@@ -70,6 +82,20 @@ const AdminUsersPage = () => {
               <td>{user.email}</td>
               <td>{user.role}</td>
               <td>{new Date(user.createdAt).toLocaleDateString()}</td>
+              <td className="action-buttons">
+                <button
+                  className="btn btn-edit"
+                  onClick={() => handleUpdateRole(user)}
+                >
+                  Update Role
+                </button>
+                <button
+                  className="btn btn-delete"
+                  onClick={() => handleDeleteUser(user)}
+                >
+                  Delete
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>
