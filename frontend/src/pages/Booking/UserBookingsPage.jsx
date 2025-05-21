@@ -2,8 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'react-toastify';
-import Loader from '../../components/Loader';
+import Loader from '../../components/Loader.jsx';
 import '../../stylesheets/UserBookingsPage.css';
+import TicketAvailability from "./TicketAvailability.jsx";
+import PaymentSummary from "./PaymentSummary.jsx";
+import BookingDetails from "./BookingDetails.jsx";
 
 const UserBookingsPage = () => {
     const [bookings, setBookings] = useState([]);
