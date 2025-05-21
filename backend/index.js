@@ -8,11 +8,11 @@ import userRoutes from "./routes/users.js";
 import authRouter from "./routes/auth.js";
 import cors from "cors";
 import authenticationMiddleware from "./middleware/authenticationMiddleware.js";
+
 const app = express();
 dotenv.config();
 
 app.use(express.json());
-
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 
@@ -24,15 +24,21 @@ app.use(
   })
 );
 
+// Public routes
 app.use("/api/v1/auth", authRouter);
-app.use(authenticationMiddleware); // Apply authentication middleware to all routes below this line
+
+// Protected routes
+app.use(authenticationMiddleware);
 app.use("/api/v1/events", EventRouter);
 app.use("/api/v1/bookings", bookingRoutes);
 app.use("/api/v1/users", userRoutes);
 
+// Basic route
 app.get("/", (req, res) => {
   res.send("Hello from the server!");
 });
+
+// 404 handler
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -40,10 +46,12 @@ app.use((req, res) => {
   });
 });
 
-const startServer = (port) => {
+const startServer = async (port) => {
   try {
-    const server = app.listen(port, async () => {
-      await connectDB(); // Ensure database connection
+    // Connect to database first
+    await connectDB();
+    
+    const server = app.listen(port, () => {
       console.log(`Server started at http://localhost:${port}`);
     });
 
@@ -65,7 +73,9 @@ const startServer = (port) => {
     });
   } catch (error) {
     console.error("Unexpected error:", error);
+    process.exit(1);
   }
 };
+
 const PORT = parseInt(process.env.PORT, 10) || 8000;
 startServer(PORT);

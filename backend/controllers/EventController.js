@@ -8,17 +8,22 @@ const EventController = {
         description,
         date,
         location,
-        organizerId,
         ticketPricing,
         totalTickets,
-        remainingTickets,
         category,
       } = req.body;
 
-      // Validate if the organizer exists
+      // Get the organizer ID from the authenticated user
+      const organizerId = req.user.userId;
+
+      // Validate if the organizer exists and is an organizer
       const organizer = await UserModel.findById(organizerId);
       if (!organizer) {
         return res.status(404).json({ message: "Organizer not found" });
+      }
+
+      if (organizer.role !== "Organizer") {
+        return res.status(403).json({ message: "User is not an organizer" });
       }
 
       const newEvent = new EventModel({
@@ -26,17 +31,19 @@ const EventController = {
         description,
         date,
         location,
-        organizer: organizerId, // Reference to the organizer
+        organizer: organizerId,
         ticketPricing,
         totalTickets,
-        remainingTickets,
+        remainingTickets: totalTickets, // Initially, remaining tickets equals total tickets
         category,
+        status: 'pending' // New events start with pending status
       });
 
       const savedEvent = await newEvent.save();
       res.status(201).json(savedEvent);
     } catch (error) {
-      res.status(500).json({ message: "Error creating event", error });
+      console.error("Error creating event:", error);
+      res.status(500).json({ message: "Error creating event", error: error.message });
     }
   },
   GetAllApprovedEvents: async (req, res) => {
