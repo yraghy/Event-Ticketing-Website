@@ -89,6 +89,7 @@ router.delete(
     userController.deleteUser
 );
 
+// Logout a user (Authenticated Users only)
 router.post(
     "/logout",
     authorizationMiddleware(["Standard User", "Organizer", "System Admin"]),
