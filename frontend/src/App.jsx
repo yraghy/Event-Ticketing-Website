@@ -9,6 +9,7 @@ import Admin from "./pages/Admin/Admin.jsx";
 import CreateEvent from "./pages/Event/CreateEvent.jsx";
 import Profile from "./pages/User/ProfilePage.jsx";
 import UpdateProfileForm from "./pages/User/UpdateProfileForm";
+import UserBooking from "./pages/User/UserBooking.jsx";
 
 function App() {
     return (
@@ -23,6 +24,7 @@ function App() {
                 <Route path="/createEvent" element={<CreateEvent />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/profile/edit" element={<UpdateProfileForm />} />
+                <Route path="/your-bookings" element={<UserBooking />} />
             </Routes>
         </>
     );
