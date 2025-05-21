@@ -10,24 +10,26 @@ import CreateEvent from "./pages/Event/CreateEvent.jsx";
 import Profile from "./pages/User/ProfilePage.jsx";
 import UpdateProfileForm from "./pages/User/UpdateProfileForm";
 import UserBooking from "./pages/User/UserBooking.jsx";
-
+import AdminUsersPage from "./pages/Admin/AdminUsersPage.jsx";
 function App() {
-    return (
-        <>
-            <Navbar />
-            <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/register" element={<Register />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/AdminPage" element={<Admin />} />
-                <Route path="/createEvent" element={<CreateEvent />} />
-                <Route path="/profile" element={<Profile />} />
-                <Route path="/profile/edit" element={<UpdateProfileForm />} />
-                <Route path="/your-bookings" element={<UserBooking />} />
-            </Routes>
-        </>
-    );
+  return (
+    <>
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/AdminPage" element={<Admin />} />
+        <Route path="/createEvent" element={<CreateEvent />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/profile/edit" element={<UpdateProfileForm />} />
+        <Route path="/your-bookings" element={<UserBooking />} />
+        <Route path="/admin/users" element={<AdminUsersPage />} />
+        {/* Add more routes as needed */}
+      </Routes>
+    </>
+  );
 }
 
 export default App;
