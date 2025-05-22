@@ -85,7 +85,7 @@ const EventList = () => {
                 component="img"
                 height="140"
                 image={
-                  event.image?.data
+                  event.image
                     ? `data:${event.image.contentType};base64,${
                         typeof event.image.data === "string"
                           ? event.image.data

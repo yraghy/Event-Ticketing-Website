@@ -92,7 +92,7 @@ const AdminEventsPage = () => {
   };
 
   const handleViewDetails = (eventId) => {
-    navigate(`/events/${eventId}`);
+    navigate(`/AdminEventDetails/${eventId}`);
   };
 
   const handleSearch = (e) => {

@@ -22,6 +22,7 @@ import EventDetails from "./pages/Event/EventDetails.jsx";
 import EditEvent from "./pages/Event/EditEvent.jsx";
 import "react-toastify/dist/ReactToastify.css";
 import AdminProfilePage from "./pages/Admin/AdminProfilePage.jsx";
+import AdminEventDetails from "./pages/Admin/AdminEventDetails.jsx";
 function App() {
   return (
     <>
@@ -47,9 +48,10 @@ function App() {
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
         <Route path="/admin/events" element={<AdminEventsPage />} />
         <Route path="/admin/events/edit/:eventId" element={<EditEvent />} />
-        <Route path="/events/:id" element={<EventDetails />} />
         <Route path="/events/edit/:id" element={<EditEvent />} />
         <Route path="/admin/profile" element={<AdminProfilePage />} />
+        <Route path="/AdminEventDetails/:id" element={<AdminEventDetails />} />
+        <Route path="/events/:id" element={<EventDetails />} />
       </Routes>
       <ToastContainer position="top-right" autoClose={3000} />
     </>
