@@ -82,14 +82,6 @@ function Navbar() {
             </li>
             <li>
               <a
-                href="/Events"
-                className="text-gray-700 hover:text-yellow-500 transition-colors"
-              >
-                Events List
-              </a>
-            </li>
-            <li>
-              <a
                 href="/"
                 className="text-gray-700 hover:text-yellow-500 transition-colors"
               >
