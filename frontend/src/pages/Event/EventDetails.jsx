@@ -1,157 +1,132 @@
 import React, { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
-import "../../stylesheets/AdminEventsPage.css";
+import "../../stylesheets/EventDetails.css";
 
-const AdminEventsPage = () => {
-  const [events, setEvents] = useState([]);
-  const [filteredEvents, setFilteredEvents] = useState([]);
+const EventDetails = () => {
+  const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const eventsPerPage = 9; // Changed to 9 for a 3x3 grid
+  const [ticketQuantity, setTicketQuantity] = useState(1);
+  const [organizerDetails, setOrganizerDetails] = useState(null);
 
+  const { id } = useParams();
   const navigate = useNavigate();
 
   useEffect(() => {
-    setLoading(true);
-    console.log("Fetching events from /api/v1/events/all...");
-
-    // Store timeouts for cleanup
-    let redirectTimer = null;
-
-    const fetchEvents = async () => {
+    const fetchEventDetails = async () => {
+      setLoading(true);
       try {
         const response = await axios.get(
-          "http://localhost:8000/api/v1/events/all",
-          {
-            withCredentials: true,
-          }
+          `http://localhost:8000/api/v1/events/${id}`,
+          { withCredentials: true }
         );
-        setEvents(response.data);
-        setFilteredEvents(response.data);
+        setEvent(response.data);
+
+        // Fetch organizer details if we have an organizer ID
+        if (
+          response.data.organizer &&
+          typeof response.data.organizer === "string"
+        ) {
+          try {
+            const orgResponse = await axios.get(
+              `http://localhost:8000/api/v1/users/${response.data.organizer}`,
+              { withCredentials: true }
+            );
+            setOrganizerDetails(orgResponse.data);
+          } catch (orgErr) {
+            console.error("Error fetching organizer details:", orgErr);
+          }
+        }
+
         setError(null);
       } catch (err) {
-        console.error("Error fetching events:", err);
-
-        // Handle specific error cases with safe access
-        if (err.response?.status === 403) {
-          setError(
-            "You don't have permission to access this page. Only Organizers and System Admins can view all events."
-          );
-          redirectTimer = setTimeout(() => {
-            navigate("/unauthorized");
-          }, 3000);
-        } else if (err.response?.status === 401) {
-          setError("Please login to access this page");
-          redirectTimer = setTimeout(() => {
-            navigate("/login");
-          }, 2000);
-        } else {
-          // Better handling for network errors where err.response might be undefined
-          setError(
-            err.response?.data?.message ||
-              "Failed to fetch events. Please check your connection."
-          );
-        }
+        console.error("Error fetching event details:", err);
+        setError(
+          err.response?.data?.message ||
+            "Failed to load event details. Please try again later."
+        );
       } finally {
         setLoading(false);
       }
     };
 
-    fetchEvents();
+    fetchEventDetails();
+  }, [id]);
 
-    // Cleanup function properly returned from useEffect
-    return () => {
-      if (redirectTimer) clearTimeout(redirectTimer);
-    };
-  }, [navigate]);
+  const handleQuantityChange = (e) => {
+    const value = parseInt(e.target.value);
+    const maxTickets = event?.remainingTickets || 0;
+    if (value > 0 && value <= maxTickets) {
+      setTicketQuantity(value);
+    }
+  };
 
-  useEffect(() => {
-    // Filter events based on search term with null safety
-    const results = events.filter(
-      (event) =>
-        event.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        event.location?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        event.organizer?.name?.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-    setFilteredEvents(results);
-    setCurrentPage(1); // Reset to first page on new search
-  }, [searchTerm, events]);
-
-  const handleEditEvent = (event) => {
-    navigate(`/admin/events/edit/${event._id}`, {
-      state: { event },
+  const handlePurchaseTickets = () => {
+    navigate(`/checkout/${id}`, {
+      state: {
+        event,
+        quantity: ticketQuantity,
+        totalPrice: (event.ticketPricing * ticketQuantity).toFixed(2),
+      },
     });
   };
 
-  const handleViewDetails = (eventId) => {
-    navigate(`/events/${eventId}`);
-  };
-
-  const handleSearch = (e) => {
-    setSearchTerm(e.target.value);
-  };
-
-  // Format date for display with error handling
+  // Format date for display
   const formatDate = (dateString) => {
-    if (!dateString) return "Invalid date";
+    if (!dateString) return "TBA";
     try {
-      const options = { year: "numeric", month: "short", day: "numeric" };
+      const options = {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      };
       return new Date(dateString).toLocaleDateString(undefined, options);
-    } catch (error) {
-      console.error("Error formatting date:", error);
-      return "Invalid date format";
-    }
-  };
-
-  // Get event status with proper error handling
-  const getEventStatus = (event) => {
-    if (!event || !event.date) return "Unknown";
-
-    try {
-      const now = new Date();
-      const eventDate = new Date(event.date);
-
-      if (eventDate < now) return "Completed";
-      if (event.available_tickets === 0) return "Sold Out";
-      return "Upcoming";
     } catch {
-      return "Unknown";
+      return "Invalid date";
     }
   };
 
-  // Get status class for styling
-  const getStatusClass = (status) => {
-    switch (status) {
-      case "Completed":
-        return "status-completed";
-      case "Sold Out":
-        return "status-sold-out";
-      case "Upcoming":
-        return "status-upcoming";
-      default:
-        return "status-unknown";
-    }
+  // Check if event is available for purchase
+  const isEventAvailable = () => {
+    if (!event) return false;
+
+    const now = new Date();
+    const eventDate = new Date(event.date);
+    const hasRemainingTickets = (event.remainingTickets || 0) > 0;
+    const isApproved = event.status === "approved" || !event.status;
+
+    return eventDate > now && hasRemainingTickets && isApproved;
   };
 
-  // Pagination logic
-  const indexOfLastEvent = currentPage * eventsPerPage;
-  const indexOfFirstEvent = indexOfLastEvent - eventsPerPage;
-  const currentEvents = filteredEvents.slice(
-    indexOfFirstEvent,
-    indexOfLastEvent
-  );
-  const totalPages = Math.ceil(filteredEvents.length / eventsPerPage);
+  // Get event status badge text and class
+  const getEventStatus = () => {
+    if (!event) return { text: "Unknown", className: "status-unknown" };
 
-  const paginate = (pageNumber) => setCurrentPage(pageNumber);
+    const now = new Date();
+    const eventDate = new Date(event.date);
+
+    if (event.status === "pending") {
+      return { text: "Pending Approval", className: "event-pending" };
+    } else if (event.status === "rejected") {
+      return { text: "Rejected", className: "event-rejected" };
+    } else if (eventDate < now) {
+      return { text: "Event Ended", className: "event-past" };
+    } else if ((event.remainingTickets || 0) === 0) {
+      return { text: "Sold Out", className: "event-sold-out" };
+    } else {
+      return { text: "Upcoming", className: "event-upcoming" };
+    }
+  };
 
   if (loading) {
     return (
       <div className="loading-container">
         <div className="spinner">
-          <span className="visually-hidden">Loading...</span>
+          <span className="visually-hidden">Loading event details...</span>
         </div>
       </div>
     );
@@ -159,12 +134,12 @@ const AdminEventsPage = () => {
 
   if (error) {
     return (
-      <div className="admin-container">
+      <div className="error-container">
         <div className="error-alert">
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
+            width="24"
+            height="24"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -174,191 +149,225 @@ const AdminEventsPage = () => {
             <line x1="12" y1="8" x2="12" y2="12"></line>
             <line x1="12" y1="16" x2="12" y2="16"></line>
           </svg>
-          {error}
+          <h2>Error</h2>
+          <p>{error}</p>
+          <button onClick={() => navigate(-1)} className="btn-back">
+            Go Back
+          </button>
         </div>
       </div>
     );
   }
 
+  if (!event) {
+    return (
+      <div className="not-found-container">
+        <h2>Event Not Found</h2>
+        <p>The event you're looking for doesn't exist or has been removed.</p>
+        <button onClick={() => navigate("/events")} className="btn-back">
+          Browse Events
+        </button>
+      </div>
+    );
+  }
+
+  const status = getEventStatus();
+
   return (
-    <div className="admin-container">
-      <div className="page-header">
-        <h1 className="page-title">Event Management</h1>
+    <div className="event-details-container">
+      <div
+        className="event-hero"
+        style={event.image ? { backgroundImage: `url(${event.image})` } : {}}
+      >
+        <div className="event-hero-overlay">
+          <div className="event-hero-content">
+            <h1 className="eventDetails-title">{event.title}</h1>
+            <div className="event-badges">
+              <span className="event-category">
+                {event.category || "General"}
+              </span>
+              <span className={status.className}>{status.text}</span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div className="search-filter">
-        <input
-          type="text"
-          placeholder="Search by title, location or organizer..."
-          className="search-input"
-          value={searchTerm}
-          onChange={handleSearch}
-        />
-      </div>
+      <div className="event-details-content">
+        <div className="event-main-info">
+          <div className="event-info-card">
+            <div className="event-detail-item">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <div>
+                <h3>Date & Time</h3>
+                <p>{formatDate(event.date)}</p>
+              </div>
+            </div>
 
-      {/* Card layout instead of table */}
-      <div className="events-grid">
-        {currentEvents.length === 0 ? (
-          <div className="no-events-message">No events found</div>
-        ) : (
-          currentEvents.map((event) => {
-            const status = getEventStatus(event);
-            const statusClass = getStatusClass(status);
+            <div className="event-detail-item">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <div>
+                <h3>Location</h3>
+                <p>{event.location || "TBA"}</p>
+              </div>
+            </div>
 
-            return (
-              <div key={event._id} className="event-card">
-                <div className="event-card-header">
-                  <h3 className="event-title">{event.title || "Untitled"}</h3>
-                  <span className={`event-status ${statusClass}`}>
-                    {status}
-                  </span>
-                </div>
+            <div className="event-detail-item">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <div>
+                <h3>Organizer</h3>
+                <p>
+                  {organizerDetails?.name ||
+                    (typeof event.organizer === "object" &&
+                      event.organizer?.name) ||
+                    "Event Organizer"}
+                </p>
+              </div>
+            </div>
 
-                <div className="event-card-content">
-                  <div className="event-info">
-                    <div className="event-detail">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <rect
-                          x="3"
-                          y="4"
-                          width="18"
-                          height="18"
-                          rx="2"
-                          ry="2"
-                        ></rect>
-                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                      </svg>
-                      <span>{formatDate(event.date)}</span>
-                    </div>
+            <div className="event-detail-item">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+              </svg>
+              <div>
+                <h3>Total Capacity</h3>
+                <p>{event.totalTickets || "Unlimited"}</p>
+              </div>
+            </div>
+          </div>
 
-                    <div className="event-detail">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                        <circle cx="12" cy="10" r="3"></circle>
-                      </svg>
-                      <span>{event.location || "No location"}</span>
-                    </div>
+          <div className="event-description">
+            <h2>About This Event</h2>
+            <div className="event-description-content">
+              {event.description ? (
+                <p>{event.description}</p>
+              ) : (
+                <p>No description available for this event.</p>
+              )}
+            </div>
+          </div>
+        </div>
 
-                    <div className="event-detail">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <line x1="12" y1="1" x2="12" y2="23"></line>
-                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                      </svg>
-                      <span>
-                        $
-                        {typeof event.price === "number"
-                          ? event.price.toFixed(2)
-                          : "0.00"}
-                      </span>
-                    </div>
+        <div className="event-sidebar">
+          <div className="ticket-purchase-card">
+            <h2>Tickets</h2>
+            <div className="ticket-price">
+              <span className="price">${event.ticketPricing.toFixed(2)}</span>
+              <span className="per-ticket">per ticket</span>
+            </div>
+
+            <div className="tickets-available">
+              {(event.remainingTickets || 0) > 0 ? (
+                <p>{event.remainingTickets} tickets remaining</p>
+              ) : (
+                <p className="sold-out-text">Sold Out</p>
+              )}
+            </div>
+
+            {isEventAvailable() ? (
+              <>
+                <div className="ticket-quantity">
+                  <label htmlFor="ticket-quantity">Quantity:</label>
+                  <div className="quantity-selector">
+                    <button
+                      onClick={() =>
+                        ticketQuantity > 1 &&
+                        setTicketQuantity(ticketQuantity - 1)
+                      }
+                      className="quantity-btn"
+                      disabled={ticketQuantity <= 1}
+                    >
+                      -
+                    </button>
+                    <input
+                      id="ticket-quantity"
+                      type="number"
+                      min="1"
+                      max={event.remainingTickets}
+                      value={ticketQuantity}
+                      onChange={handleQuantityChange}
+                    />
+                    <button
+                      onClick={() =>
+                        ticketQuantity < event.remainingTickets &&
+                        setTicketQuantity(ticketQuantity + 1)
+                      }
+                      className="quantity-btn"
+                      disabled={ticketQuantity >= event.remainingTickets}
+                    >
+                      +
+                    </button>
                   </div>
                 </div>
 
-                <div className="event-card-footer">
-                  <button
-                    className="btn btn-view"
-                    onClick={() => handleViewDetails(event._id)}
-                    aria-label={`View details for ${event.title || "event"}`}
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                      <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                    View Details
-                  </button>
-                  <button
-                    className="btn btn-edit"
-                    onClick={() => handleEditEvent(event)}
-                    aria-label={`Edit ${event.title || "event"}`}
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                    </svg>
-                    Edit Event
-                  </button>
+                <div className="total-price">
+                  <span>Total:</span>
+                  <span className="price">
+                    ${(event.ticketPricing * ticketQuantity).toFixed(2)}
+                  </span>
                 </div>
-              </div>
-            );
-          })
-        )}
-      </div>
 
-      {totalPages > 1 && (
-        <div className="pagination">
-          <button
-            onClick={() => paginate(currentPage - 1)}
-            disabled={currentPage === 1}
-          >
-            Previous
-          </button>
-
-          {[...Array(totalPages)].map((_, index) => (
-            <button
-              key={index + 1}
-              onClick={() => paginate(index + 1)}
-              className={currentPage === index + 1 ? "active" : ""}
-            >
-              {index + 1}
-            </button>
-          ))}
-
-          <button
-            onClick={() => paginate(currentPage + 1)}
-            disabled={currentPage === totalPages}
-          >
-            Next
-          </button>
+                <button
+                  className="btn-purchase"
+                  onClick={handlePurchaseTickets}
+                >
+                  Purchase Tickets
+                </button>
+              </>
+            ) : (
+              <button className="btn-unavailable" disabled>
+                {status.text}
+              </button>
+            )}
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 };
 
-export default AdminEventsPage;
+export default EventDetails;

@@ -36,7 +36,7 @@ function App() {
         />
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
         <Route path="/admin/events" element={<AdminEventsPage />} />
-        <Route path="admin/events/:eventId" element={<EventDetails />} />
+        <Route path="/events/:id" element={<EventDetails />} />
         {/* Add more routes as needed */}
       </Routes>
     </>
