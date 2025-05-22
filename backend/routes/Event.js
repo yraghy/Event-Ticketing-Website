@@ -5,37 +5,23 @@ import EventController from "../controllers/EventController.js";
 
 // Create a new event (Event Organizer only)
 router.post(
-  "/CreateEvent",
+  "/",
   authorizationMiddleware(["Organizer"]),
   EventController.CreateEvent
 );
 
-
 // Get list of all approved events (Public)
 router.get("/approved", EventController.GetAllApprovedEvents);
 
-// Get list of all events regardless of approval status (Admin & Organizer only)
+// Get list of all events (Admin & Organizer only)
 router.get(
   "/all",
   authorizationMiddleware(["Organizer", "System Admin"]),
   EventController.GetAllEvents
 );
 
-// Default route now returns only approved events
+// Default route returns only approved events (Public)
 router.get("/", EventController.GetAllApprovedEvents);
-
-// Get list of all events (Public)
-router.get("/", EventController.GetAllEvents);
-
-
-router.get("/", EventController.GetApprovedEvents);
-
-// Get list of all events (Admin only)
-router.get(
-  "/all",
-  authorizationMiddleware(["System Admin"]),
-  EventController.GetAllEventsAdmin
-);
 
 // Get details of a single event (Public)
 router.get("/:id", EventController.GetEventById);
