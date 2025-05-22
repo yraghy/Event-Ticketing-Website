@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import axios from "../../config/axios";
 import { useNavigate } from "react-router-dom";
 import "../../stylesheets/Admin.css";
 
@@ -13,31 +13,28 @@ function Admin() {
     const checkAdminAndFetchUsers = async () => {
       setLoading(true);
 
-      // Get user role and token
+      // Get user and token
       const token = localStorage.getItem("token");
-      const role = localStorage.getItem("role");
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
 
-      // Check if user is admin before making the request
-      if (!token) {
+      // Check if user is logged in
+      if (!token || !user) {
         setError("Please log in to access this page");
         setLoading(false);
         setTimeout(() => navigate("/login"), 2000);
         return;
       }
 
-      if (role !== "System Admin") {
+      // Check if user is admin
+      if (user.role !== "System Admin") {
         setError("Unauthorized: Only System Admins can view this page");
         setLoading(false);
         return;
       }
 
       try {
-        const response = await axios.get("http://localhost:8000/api/v1/users", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
+        const response = await axios.get("/users");
+        
         // Check if response contains data
         if (response.data) {
           setUsers(Array.isArray(response.data) ? response.data : []);
