@@ -10,10 +10,11 @@ import CreateEvent from "./pages/Event/CreateEvent.jsx";
 import EventList from "./pages/Event/EventList.jsx";
 import UserBookingsPage from "./pages/Booking/UserBookingsPage.jsx";
 import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 import Profile from "./pages/User/ProfilePage.jsx";
 import UpdateProfileForm from "./pages/User/UpdateProfileForm";
 import UserBooking from "./pages/User/UserBooking.jsx";
+import Admin from "./pages/Admin/Admin.jsx";
+import 'react-toastify/dist/ReactToastify.css';
 
 function App() {
     return (
@@ -25,11 +26,13 @@ function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/AdminPage" element={<Admin />} />
+                <Route path="/admin/events" element={<AdminEventsPage />} />
                 <Route path="/createEvent" element={<CreateEvent />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/profile/edit" element={<UpdateProfileForm />} />
                 <Route path="/your-bookings" element={<UserBooking />} />
                 <Route path="/bookings" element={<UserBookingsPage />} />
+                <Route path="/Events" element={<EventList />} />
             </Routes>
             <ToastContainer position="top-right" autoClose={3000} />
         </>
