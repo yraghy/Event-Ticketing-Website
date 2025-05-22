@@ -144,7 +144,7 @@ const userController = {
       const { email } = req.body;
 
       // Check if user exists
-      const user = await User.findOne({ email });
+      const user = await userModel.findOne({ email });
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
@@ -175,7 +175,7 @@ const userController = {
       const mailOptions = {
         from: process.env.EMAIL_USER,
         to: user.email,
-        subject: "Password Reset OTP",
+        subject: "TicketMan - Password Reset OTP",
         text: `Your OTP is: ${otp}\n\nThis OTP is valid for 15 minutes only!`,
         html: `
         <h1>Password Reset</h1>
