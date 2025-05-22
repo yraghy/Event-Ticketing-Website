@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   Container,
   Grid,
@@ -9,13 +9,14 @@ import {
   Box,
   CircularProgress,
   Alert,
-  Chip
-} from '@mui/material';
-import { format } from 'date-fns';
-import axios from '../../config/axios';
+  Chip,
+} from "@mui/material";
+import { format } from "date-fns";
+import axios from "../../config/axios";
 
 // Default placeholder image
-const DEFAULT_IMAGE = 'https://placehold.co/600x400/e9ecef/495057?text=Event+Image';
+const DEFAULT_IMAGE =
+  "https://placehold.co/600x400/e9ecef/495057?text=Event+Image";
 
 const EventList = () => {
   const [events, setEvents] = useState([]);
@@ -29,12 +30,12 @@ const EventList = () => {
   const fetchEvents = async () => {
     try {
       setLoading(true);
-      const response = await axios.get('/events/approved');
+      const response = await axios.get("/events/approved");
       setEvents(response.data);
       setError(null);
     } catch (err) {
-      console.error('Error fetching events:', err);
-      setError(err.response?.data?.message || 'Failed to fetch events');
+      console.error("Error fetching events:", err);
+      setError(err.response?.data?.message || "Failed to fetch events");
     } finally {
       setLoading(false);
     }
@@ -42,7 +43,12 @@ const EventList = () => {
 
   if (loading) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        minHeight="60vh"
+      >
         <CircularProgress />
       </Box>
     );
@@ -72,13 +78,24 @@ const EventList = () => {
       <Grid container spacing={3}>
         {events.map((event) => (
           <Grid item xs={12} sm={6} md={4} key={event._id}>
-            <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <Card
+              sx={{ height: "100%", display: "flex", flexDirection: "column" }}
+            >
               <CardMedia
                 component="img"
                 height="140"
-                image={event.image?.data 
-                  ? `data:${event.image.contentType};base64,${Buffer.from(event.image.data).toString('base64')}`
-                  : DEFAULT_IMAGE
+                image={
+                  event.image?.data
+                    ? `data:${event.image.contentType};base64,${
+                        typeof event.image.data === "string"
+                          ? event.image.data
+                          : btoa(
+                              String.fromCharCode(
+                                ...new Uint8Array(event.image.data)
+                              )
+                            )
+                      }`
+                    : DEFAULT_IMAGE
                 }
                 alt={event.title}
                 onError={(e) => {
@@ -92,11 +109,11 @@ const EventList = () => {
                 </Typography>
                 <Typography variant="body2" color="text.secondary" paragraph>
                   {event.description?.slice(0, 100)}
-                  {event.description?.length > 100 ? '...' : ''}
+                  {event.description?.length > 100 ? "..." : ""}
                 </Typography>
                 <Box sx={{ mt: 2 }}>
                   <Typography variant="body2" color="text.secondary">
-                    📅 {format(new Date(event.date), 'PPP')}
+                    📅 {format(new Date(event.date), "PPP")}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
                     📍 {event.location}
@@ -105,14 +122,20 @@ const EventList = () => {
                     💰 ${event.ticketPricing}
                   </Typography>
                 </Box>
-                <Box sx={{ mt: 2, display: 'flex', gap: 1 }}>
-                  <Chip 
+                <Box sx={{ mt: 2, display: "flex", gap: 1 }}>
+                  <Chip
                     label={`${event.remainingTickets} tickets left`}
-                    color={event.remainingTickets > 10 ? 'success' : event.remainingTickets > 0 ? 'warning' : 'error'}
+                    color={
+                      event.remainingTickets > 10
+                        ? "success"
+                        : event.remainingTickets > 0
+                        ? "warning"
+                        : "error"
+                    }
                     size="small"
                   />
-                  <Chip 
-                    label={event.category || 'Other'}
+                  <Chip
+                    label={event.category || "Other"}
                     variant="outlined"
                     size="small"
                   />
@@ -126,4 +149,4 @@ const EventList = () => {
   );
 };
 
-export default EventList; 
+export default EventList;
