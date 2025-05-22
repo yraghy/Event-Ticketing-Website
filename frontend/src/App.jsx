@@ -15,6 +15,7 @@ import ConfirmationDialog from "./pages/Admin/ConfirmationDialog.jsx";
 import UnauthorizedPage from "./pages/Auth/UnauthorizedPage.jsx";
 import AdminEventsPage from "./pages/Admin/AdminEventsPage.jsx";
 import EventDetails from "./pages/Event/EventDetails.jsx";
+import EditEvent from "./pages/Event/EditEvenet.jsx"; // Note the typo in Evenet
 function App() {
   return (
     <>
@@ -36,7 +37,10 @@ function App() {
         />
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
         <Route path="/admin/events" element={<AdminEventsPage />} />
+        {/* Add the missing admin events edit route */}
+        <Route path="/admin/events/edit/:eventId" element={<EditEvent />} />
         <Route path="/events/:id" element={<EventDetails />} />
+        <Route path="/events/edit/:id" element={<EditEvent />} />
         {/* Add more routes as needed */}
       </Routes>
     </>

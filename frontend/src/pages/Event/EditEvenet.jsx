@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
-import "../../stylesheets/EventForms.css";
+import "../../stylesheets/EventEdit.css";
 
 const EditEvent = () => {
   const { eventId } = useParams();

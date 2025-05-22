@@ -10,8 +10,8 @@ const AdminEventsPage = () => {
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const eventsPerPage = 9; // Changed to 9 for a 3x3 grid
   const [redirectMessage, setRedirectMessage] = useState(null);
+  const eventsPerPage = 9; // 3x3 grid layout
 
   const navigate = useNavigate();
 
@@ -93,6 +93,10 @@ const AdminEventsPage = () => {
     navigate(`/events/${eventId}`);
   };
 
+  const handleCreateEvent = () => {
+    navigate("/admin/events/create");
+  };
+
   const handleSearch = (e) => {
     setSearchTerm(e.target.value);
   };
@@ -117,11 +121,31 @@ const AdminEventsPage = () => {
       const now = new Date();
       const eventDate = new Date(event.date);
 
+      if (event.status === "pending") return "Pending";
+      if (event.status === "rejected") return "Rejected";
       if (eventDate < now) return "Completed";
-      if (event.available_tickets === 0) return "Sold Out";
+      if ((event.remainingTickets || 0) === 0) return "Sold Out";
       return "Upcoming";
     } catch {
       return "Unknown";
+    }
+  };
+
+  // Get status class for styling
+  const getStatusClass = (status) => {
+    switch (status) {
+      case "Completed":
+        return "status-completed";
+      case "Sold Out":
+        return "status-sold-out";
+      case "Upcoming":
+        return "status-upcoming";
+      case "Pending":
+        return "status-pending";
+      case "Rejected":
+        return "status-rejected";
+      default:
+        return "status-unknown";
     }
   };
 
@@ -176,6 +200,23 @@ const AdminEventsPage = () => {
     <div className="admin-container">
       <div className="page-header">
         <h1 className="page-title">Event Management</h1>
+        <button onClick={handleCreateEvent} className="btn-create-event">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Create New Event
+        </button>
       </div>
 
       <div className="search-filter">
@@ -188,21 +229,21 @@ const AdminEventsPage = () => {
         />
       </div>
 
-      {/* Card layout instead of table */}
+      {/* Card layout for events */}
       <div className="events-grid">
         {currentEvents.length === 0 ? (
           <div className="no-events-message">No events found</div>
         ) : (
           currentEvents.map((event) => {
             const status = getEventStatus(event);
-            // const statusClass = getStatusClass(status);
+            const statusClass = getStatusClass(status);
 
             return (
               <div key={event._id} className="event-card">
                 <div className="event-card-header">
                   <h3 className="event-title">{event.title || "Untitled"}</h3>
-                  <span className={`event-status ${status}`}>
-                    {event.status}
+                  <span className={`event-status ${statusClass}`}>
+                    {status}
                   </span>
                 </div>
 
@@ -263,10 +304,7 @@ const AdminEventsPage = () => {
                         <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
                       </svg>
                       <span>
-                        $
-                        {typeof event.price === "number"
-                          ? event.price.toFixed(2)
-                          : event.ticketPricing || "0.00"}
+                        ${(event.ticketPricing || event.price || 0).toFixed(2)}
                       </span>
                     </div>
                   </div>
