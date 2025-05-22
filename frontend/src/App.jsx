@@ -20,7 +20,6 @@ import UnauthorizedPage from "./pages/Auth/UnauthorizedPage.jsx";
 import AdminEventsPage from "./pages/Admin/AdminEventsPage.jsx";
 import EventDetails from "./pages/Event/EventDetails.jsx";
 import EditEvent from "./pages/Event/EditEvent.jsx";
-import Admin from "./pages/Admin/Admin.jsx";
 import 'react-toastify/dist/ReactToastify.css';
 
 
