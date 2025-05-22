@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import "../../stylesheets/EventEdit.css";
@@ -20,10 +20,13 @@ const EditEvent = () => {
     image: "",
   });
 
+  const [formErrors, setFormErrors] = useState({});
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const [hasChanges, setHasChanges] = useState(false);
+  const [initialFormData, setInitialFormData] = useState({});
   const [categories] = useState([
     "Music",
     "Arts",
@@ -36,31 +39,80 @@ const EditEvent = () => {
     "Other",
   ]);
 
+  // Validate single field
+  const validateField = useCallback((name, value) => {
+    let error = "";
+
+    switch (name) {
+      case "title":
+        if (!value) error = "Title is required";
+        else if (value.length > 100)
+          error = "Title must be less than 100 characters";
+        break;
+      case "date":
+        if (!value) error = "Date is required";
+        else {
+          const eventDate = new Date(value);
+          if (eventDate < new Date())
+            error = "Event date must be in the future";
+        }
+        break;
+      case "location":
+        if (!value) error = "Location is required";
+        break;
+      case "ticketPricing":
+        if (value < 0) error = "Price cannot be negative";
+        break;
+      case "totalTickets":
+        if (value < 0) error = "Tickets cannot be negative";
+        break;
+      default:
+        break;
+    }
+
+    return error;
+  }, []);
+
+  // Validate all fields
+  const validateForm = useCallback(() => {
+    const errors = {};
+
+    Object.entries(formData).forEach(([key, value]) => {
+      const error = validateField(key, value);
+      if (error) errors[key] = error;
+    });
+
+    return errors;
+  }, [formData, validateField]);
+
   useEffect(() => {
     const fetchEventDetails = async () => {
-      // If we already have event data from location state, use it
-      if (eventData) {
-        // Format date for input field (YYYY-MM-DDThh:mm)
-        const eventDate = eventData.date
-          ? new Date(eventData.date).toISOString().slice(0, 16)
-          : "";
-
-        setFormData({
-          title: eventData.title || "",
-          description: eventData.description || "",
-          date: eventDate,
-          location: eventData.location || "",
-          category: eventData.category || "",
-          ticketPricing: eventData.ticketPricing || 0,
-          totalTickets: eventData.totalTickets || 0,
-          image: eventData.image || "",
-        });
-        setLoading(false);
-        return;
-      }
-
-      // Otherwise fetch from API
       try {
+        // If we already have event data from location state, use it
+        if (eventData) {
+          // Format date for input field (YYYY-MM-DDThh:mm)
+          const eventDate = eventData.date
+            ? new Date(eventData.date).toISOString().slice(0, 16)
+            : "";
+
+          const processedData = {
+            title: eventData.title || "",
+            description: eventData.description || "",
+            date: eventDate,
+            location: eventData.location || "",
+            category: eventData.category || "",
+            ticketPricing: eventData.ticketPricing || 0,
+            totalTickets: eventData.totalTickets || 0,
+            image: eventData.image || "",
+          };
+
+          setFormData(processedData);
+          setInitialFormData(processedData);
+          setLoading(false);
+          return;
+        }
+
+        // Otherwise fetch from API
         const response = await axios.get(
           `http://localhost:8000/api/v1/events/${eventId}`,
           { withCredentials: true }
@@ -72,7 +124,7 @@ const EditEvent = () => {
           ? new Date(event.date).toISOString().slice(0, 16)
           : "";
 
-        setFormData({
+        const processedData = {
           title: event.title || "",
           description: event.description || "",
           date: eventDate,
@@ -81,8 +133,10 @@ const EditEvent = () => {
           ticketPricing: event.ticketPricing || 0,
           totalTickets: event.totalTickets || 0,
           image: event.image || "",
-        });
+        };
 
+        setFormData(processedData);
+        setInitialFormData(processedData);
         setError(null);
       } catch (err) {
         console.error("Error fetching event details:", err);
@@ -98,47 +152,88 @@ const EditEvent = () => {
     fetchEventDetails();
   }, [eventId, eventData]);
 
+  // Check for unsaved changes
+  useEffect(() => {
+    if (Object.keys(initialFormData).length === 0) return;
+
+    // Compare current form data with initial data
+    const isDifferent = Object.keys(formData).some((key) => {
+      return (
+        JSON.stringify(formData[key]) !== JSON.stringify(initialFormData[key])
+      );
+    });
+
+    setHasChanges(isDifferent);
+  }, [formData, initialFormData]);
+
+  // Add confirmation before leaving if there are unsaved changes
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (hasChanges) {
+        e.preventDefault();
+        e.returnValue =
+          "You have unsaved changes. Are you sure you want to leave?";
+        return e.returnValue;
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [hasChanges]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
     // Special handling for numeric fields
-    if (name === "ticketPricing" || name === "totalTickets") {
-      setFormData({
-        ...formData,
-        [name]: value === "" ? "" : Number(value),
-      });
-    } else {
-      setFormData({
-        ...formData,
-        [name]: value,
-      });
-    }
+    const processedValue =
+      name === "ticketPricing" || name === "totalTickets"
+        ? value === ""
+          ? ""
+          : Number(value)
+        : value;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: processedValue,
+    }));
+
+    // Live validation
+    const error = validateField(name, processedValue);
+    setFormErrors((prev) => ({
+      ...prev,
+      [name]: error,
+    }));
+  };
+
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    const error = validateField(name, value);
+
+    setFormErrors((prev) => ({
+      ...prev,
+      [name]: error,
+    }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Validate all fields
+    const errors = validateForm();
+    setFormErrors(errors);
+
+    if (Object.keys(errors).length > 0) {
+      setError("Please correct the errors in the form");
+      return;
+    }
+
     setSubmitting(true);
     setError(null);
     setSuccess(null);
 
     try {
-      // Validate form
-      if (!formData.title) {
-        throw new Error("Title is required");
-      }
-      if (!formData.date) {
-        throw new Error("Date is required");
-      }
-      if (!formData.location) {
-        throw new Error("Location is required");
-      }
-      if (formData.ticketPricing < 0) {
-        throw new Error("Ticket price cannot be negative");
-      }
-      if (formData.totalTickets < 0) {
-        throw new Error("Total tickets cannot be negative");
-      }
-
       await axios.put(
         `http://localhost:8000/api/v1/events/${eventId}`,
         formData,
@@ -146,6 +241,7 @@ const EditEvent = () => {
       );
 
       setSuccess("Event updated successfully!");
+      setHasChanges(false);
 
       // Wait a moment before redirecting
       setTimeout(() => {
@@ -161,6 +257,16 @@ const EditEvent = () => {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleCancel = () => {
+    if (hasChanges) {
+      const confirmed = window.confirm(
+        "You have unsaved changes. Are you sure you want to leave?"
+      );
+      if (!confirmed) return;
+    }
+    navigate("/admin/events");
   };
 
   if (loading) {
@@ -226,9 +332,14 @@ const EditEvent = () => {
             name="title"
             value={formData.title}
             onChange={handleChange}
+            onBlur={handleBlur}
+            className={formErrors.title ? "input-error" : ""}
             required
             placeholder="Enter event title"
           />
+          {formErrors.title && (
+            <div className="error-message">{formErrors.title}</div>
+          )}
         </div>
 
         <div className="form-group">
@@ -252,8 +363,13 @@ const EditEvent = () => {
               name="date"
               value={formData.date}
               onChange={handleChange}
+              onBlur={handleBlur}
+              className={formErrors.date ? "input-error" : ""}
               required
             />
+            {formErrors.date && (
+              <div className="error-message">{formErrors.date}</div>
+            )}
           </div>
 
           <div className="form-group">
@@ -264,9 +380,14 @@ const EditEvent = () => {
               name="location"
               value={formData.location}
               onChange={handleChange}
+              onBlur={handleBlur}
+              className={formErrors.location ? "input-error" : ""}
               required
               placeholder="Event location"
             />
+            {formErrors.location && (
+              <div className="error-message">{formErrors.location}</div>
+            )}
           </div>
         </div>
 
@@ -301,6 +422,21 @@ const EditEvent = () => {
           </div>
         </div>
 
+        {formData.image && (
+          <div className="image-preview">
+            <h3>Image Preview</h3>
+            <img
+              src={formData.image}
+              alt="Event preview"
+              onError={(e) => {
+                e.target.onerror = null;
+                e.target.src =
+                  "https://via.placeholder.com/400x200?text=Invalid+Image+URL";
+              }}
+            />
+          </div>
+        )}
+
         <div className="form-row">
           <div className="form-group">
             <label htmlFor="ticketPricing">Ticket Price ($)</label>
@@ -310,10 +446,15 @@ const EditEvent = () => {
               name="ticketPricing"
               value={formData.ticketPricing}
               onChange={handleChange}
+              onBlur={handleBlur}
+              className={formErrors.ticketPricing ? "input-error" : ""}
               min="0"
               step="0.01"
               placeholder="0.00"
             />
+            {formErrors.ticketPricing && (
+              <div className="error-message">{formErrors.ticketPricing}</div>
+            )}
           </div>
 
           <div className="form-group">
@@ -324,9 +465,14 @@ const EditEvent = () => {
               name="totalTickets"
               value={formData.totalTickets}
               onChange={handleChange}
+              onBlur={handleBlur}
+              className={formErrors.totalTickets ? "input-error" : ""}
               min="0"
               placeholder="Number of available tickets"
             />
+            {formErrors.totalTickets && (
+              <div className="error-message">{formErrors.totalTickets}</div>
+            )}
           </div>
         </div>
 
@@ -334,12 +480,19 @@ const EditEvent = () => {
           <button
             type="button"
             className="btn-cancel"
-            onClick={() => navigate("/admin/events")}
+            onClick={handleCancel}
             disabled={submitting}
           >
             Cancel
           </button>
-          <button type="submit" className="btn-submit" disabled={submitting}>
+          <button
+            type="submit"
+            className={`btn-submit ${hasChanges ? "has-changes" : ""}`}
+            disabled={
+              submitting ||
+              Object.keys(formErrors).some((key) => formErrors[key])
+            }
+          >
             {submitting ? "Updating..." : "Update Event"}
           </button>
         </div>
