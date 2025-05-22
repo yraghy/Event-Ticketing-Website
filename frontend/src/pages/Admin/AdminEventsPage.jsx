@@ -11,6 +11,7 @@ const AdminEventsPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const eventsPerPage = 9; // Changed to 9 for a 3x3 grid
+  const [redirectMessage, setRedirectMessage] = useState(null);
 
   const navigate = useNavigate();
 
@@ -40,11 +41,13 @@ const AdminEventsPage = () => {
           setError(
             "You don't have permission to access this page. Only Organizers and System Admins can view all events."
           );
+          setRedirectMessage("Redirecting to unauthorized page...");
           redirectTimer = setTimeout(() => {
             navigate("/unauthorized");
           }, 3000);
         } else if (err.response?.status === 401) {
           setError("Please login to access this page");
+          setRedirectMessage("Redirecting to login page...");
           redirectTimer = setTimeout(() => {
             navigate("/login");
           }, 2000);
@@ -100,7 +103,8 @@ const AdminEventsPage = () => {
     try {
       const options = { year: "numeric", month: "short", day: "numeric" };
       return new Date(dateString).toLocaleDateString(undefined, options);
-    } catch {
+    } catch (error) {
+      console.error("Error formatting date:", error);
       return "Invalid date format";
     }
   };
@@ -117,21 +121,7 @@ const AdminEventsPage = () => {
       if (event.available_tickets === 0) return "Sold Out";
       return "Upcoming";
     } catch {
-      return "Invalid date";
-    }
-  };
-
-  // Get status class for styling
-  const getStatusClass = (status) => {
-    switch (status) {
-      case "Completed":
-        return "status-completed";
-      case "Sold Out":
-        return "status-sold-out";
-      case "Upcoming":
-        return "status-upcoming";
-      default:
-        return "status-unknown";
+      return "Unknown";
     }
   };
 
@@ -173,7 +163,10 @@ const AdminEventsPage = () => {
             <line x1="12" y1="8" x2="12" y2="12"></line>
             <line x1="12" y1="16" x2="12" y2="16"></line>
           </svg>
-          {error}
+          <p>{error}</p>
+          {redirectMessage && (
+            <p className="redirect-message">{redirectMessage}</p>
+          )}
         </div>
       </div>
     );
@@ -202,14 +195,14 @@ const AdminEventsPage = () => {
         ) : (
           currentEvents.map((event) => {
             const status = getEventStatus(event);
-            const statusClass = getStatusClass(status);
+            // const statusClass = getStatusClass(status);
 
             return (
               <div key={event._id} className="event-card">
                 <div className="event-card-header">
                   <h3 className="event-title">{event.title || "Untitled"}</h3>
-                  <span className={`event-status ${statusClass}`}>
-                    {status}
+                  <span className={`event-status ${status}`}>
+                    {event.status}
                   </span>
                 </div>
 
@@ -269,7 +262,12 @@ const AdminEventsPage = () => {
                         <line x1="12" y1="1" x2="12" y2="23"></line>
                         <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
                       </svg>
-                      <span>${event.ticketPricing}</span>
+                      <span>
+                        $
+                        {typeof event.price === "number"
+                          ? event.price.toFixed(2)
+                          : event.ticketPricing || "0.00"}
+                      </span>
                     </div>
                   </div>
                 </div>
