@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "../../stylesheets/AdminEventsPage.css";
+import DeleteEvent from "../Event/DeleteEvent";
 
 const AdminEventsPage = () => {
   const [events, setEvents] = useState([]);
@@ -10,8 +11,9 @@ const AdminEventsPage = () => {
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const eventsPerPage = 9; // Changed to 9 for a 3x3 grid
   const [redirectMessage, setRedirectMessage] = useState(null);
-  const eventsPerPage = 9; // 3x3 grid layout
+  const [eventToDelete, setEventToDelete] = useState(null);
 
   const navigate = useNavigate();
 
@@ -93,12 +95,24 @@ const AdminEventsPage = () => {
     navigate(`/events/${eventId}`);
   };
 
-  const handleCreateEvent = () => {
-    navigate("/admin/events/create");
-  };
-
   const handleSearch = (e) => {
     setSearchTerm(e.target.value);
+  };
+
+  const handleDeleteClick = (event) => {
+    setEventToDelete(event);
+  };
+
+  const handleDeleteSuccess = (deletedEventId) => {
+    // Remove the deleted event from both arrays
+    const updatedEvents = events.filter(
+      (event) => event._id !== deletedEventId
+    );
+    setEvents(updatedEvents);
+    setFilteredEvents(
+      filteredEvents.filter((event) => event._id !== deletedEventId)
+    );
+    setEventToDelete(null);
   };
 
   // Format date for display with error handling
@@ -121,31 +135,11 @@ const AdminEventsPage = () => {
       const now = new Date();
       const eventDate = new Date(event.date);
 
-      if (event.status === "pending") return "Pending";
-      if (event.status === "rejected") return "Rejected";
       if (eventDate < now) return "Completed";
-      if ((event.remainingTickets || 0) === 0) return "Sold Out";
+      if (event.available_tickets === 0) return "Sold Out";
       return "Upcoming";
     } catch {
       return "Unknown";
-    }
-  };
-
-  // Get status class for styling
-  const getStatusClass = (status) => {
-    switch (status) {
-      case "Completed":
-        return "status-completed";
-      case "Sold Out":
-        return "status-sold-out";
-      case "Upcoming":
-        return "status-upcoming";
-      case "Pending":
-        return "status-pending";
-      case "Rejected":
-        return "status-rejected";
-      default:
-        return "status-unknown";
     }
   };
 
@@ -198,25 +192,16 @@ const AdminEventsPage = () => {
 
   return (
     <div className="admin-container">
+      {eventToDelete && (
+        <DeleteEvent
+          event={eventToDelete}
+          onClose={() => setEventToDelete(null)}
+          onDeleted={handleDeleteSuccess}
+        />
+      )}
+
       <div className="page-header">
         <h1 className="page-title">Event Management</h1>
-        <button onClick={handleCreateEvent} className="btn-create-event">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          Create New Event
-        </button>
       </div>
 
       <div className="search-filter">
@@ -229,21 +214,21 @@ const AdminEventsPage = () => {
         />
       </div>
 
-      {/* Card layout for events */}
+      {/* Card layout instead of table */}
       <div className="events-grid">
         {currentEvents.length === 0 ? (
           <div className="no-events-message">No events found</div>
         ) : (
           currentEvents.map((event) => {
             const status = getEventStatus(event);
-            const statusClass = getStatusClass(status);
+            // const statusClass = getStatusClass(status);
 
             return (
               <div key={event._id} className="event-card">
                 <div className="event-card-header">
                   <h3 className="event-title">{event.title || "Untitled"}</h3>
-                  <span className={`event-status ${statusClass}`}>
-                    {status}
+                  <span className={`event-status ${status}`}>
+                    {event.status}
                   </span>
                 </div>
 
@@ -304,7 +289,10 @@ const AdminEventsPage = () => {
                         <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
                       </svg>
                       <span>
-                        ${(event.ticketPricing || event.price || 0).toFixed(2)}
+                        $
+                        {typeof event.price === "number"
+                          ? event.price.toFixed(2)
+                          : event.ticketPricing || "0.00"}
                       </span>
                     </div>
                   </div>
@@ -352,6 +340,29 @@ const AdminEventsPage = () => {
                       <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                     </svg>
                     Edit Event
+                  </button>
+                  <button
+                    className="btn btn-delete"
+                    onClick={() => handleDeleteClick(event)}
+                    aria-label={`Delete ${event.title || "event"}`}
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                      <line x1="10" y1="11" x2="10" y2="17"></line>
+                      <line x1="14" y1="11" x2="14" y2="17"></line>
+                    </svg>
+                    Delete
                   </button>
                 </div>
               </div>
