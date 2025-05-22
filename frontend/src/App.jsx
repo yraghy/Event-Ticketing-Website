@@ -11,24 +11,29 @@ import EventList from "./pages/Event/EventList.jsx";
 import UserBookingsPage from "./pages/Booking/UserBookingsPage.jsx";
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import Profile from "./pages/User/ProfilePage.jsx";
+import UpdateProfileForm from "./pages/User/UpdateProfileForm";
+import UserBooking from "./pages/User/UserBooking.jsx";
 
 function App() {
-  return (
-    <>
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/AdminPage" element={<AdminEventsPage />} />
-        <Route path="/createEvent" element={<CreateEvent />} />
-        <Route path="/events" element={<EventList />} />
-        <Route path="/bookings" element={<UserBookingsPage />} />
-      </Routes>
-      <ToastContainer position="top-right" autoClose={3000} />
-    </>
-  );
+    return (
+        <>
+            <Navbar />
+            <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/AdminPage" element={<Admin />} />
+                <Route path="/createEvent" element={<CreateEvent />} />
+                <Route path="/profile" element={<Profile />} />
+                <Route path="/profile/edit" element={<UpdateProfileForm />} />
+                <Route path="/your-bookings" element={<UserBooking />} />
+                <Route path="/bookings" element={<UserBookingsPage />} />
+            </Routes>
+            <ToastContainer position="top-right" autoClose={3000} />
+        </>
+    );
 }
 
 export default App;

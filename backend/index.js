@@ -8,20 +8,30 @@ import userRoutes from "./routes/users.js";
 import authRouter from "./routes/auth.js";
 import cors from "cors";
 import authenticationMiddleware from "./middleware/authenticationMiddleware.js";
+import { v2 as cloudinary } from "cloudinary";
+
 
 const app = express();
 dotenv.config();
+
+
+// Cloudinary configuration
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 
 app.use(
-  cors({
-    origin: "http://localhost:5173",
-    methods: ["GET", "POST", "PUT", "DELETE"],
-    credentials: true,
-  })
+    cors({
+      origin: "http://localhost:5173",
+      methods: ["GET", "POST", "PUT", "DELETE"],
+      credentials: true,
+    })
 );
 
 // Public routes
