@@ -10,9 +10,13 @@ import {
   CircularProgress,
   Alert,
   Chip,
+  Button,
+  CardActions,
 } from "@mui/material";
 import { format } from "date-fns";
 import axios from "../../config/axios";
+import { useNavigate } from "react-router-dom";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 
 // Default placeholder image
 const DEFAULT_IMAGE =
@@ -22,6 +26,7 @@ const EventList = () => {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchEvents();
@@ -39,6 +44,10 @@ const EventList = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleViewDetails = (eventId) => {
+    navigate(`/events/${eventId}`);
   };
 
   if (loading) {
@@ -79,7 +88,16 @@ const EventList = () => {
         {events.map((event) => (
           <Grid item xs={12} sm={6} md={4} key={event._id}>
             <Card
-              sx={{ height: "100%", display: "flex", flexDirection: "column" }}
+              sx={{
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+                transition: "transform 0.3s ease, box-shadow 0.3s ease",
+                "&:hover": {
+                  transform: "translateY(-5px)",
+                  boxShadow: "0 10px 20px rgba(0,0,0,0.1)",
+                },
+              }}
             >
               <CardMedia
                 component="img"
@@ -141,6 +159,18 @@ const EventList = () => {
                   />
                 </Box>
               </CardContent>
+              <CardActions sx={{ padding: "0 16px 16px 16px" }}>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  size="medium"
+                  fullWidth
+                  endIcon={<ArrowForwardIcon />}
+                  onClick={() => handleViewDetails(event._id)}
+                >
+                  View Details
+                </Button>
+              </CardActions>
             </Card>
           </Grid>
         ))}
