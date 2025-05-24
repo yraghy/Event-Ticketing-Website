@@ -144,23 +144,17 @@ const userController = {
       const { email } = req.body;
 
       // Check if user exists
-      const user = await User.findOne({ email });
+      const user = await userModel.findOne({ email });
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
 
-      // Generate a reset token
-      // const resetToken = jwt.sign(
-      //     { userId: user._id },
-      //     process.env.SECRET_KEY,
-      //     { expiresIn: "15m" }
-      // );
-
+      // Generate a 6-digit OTP
       const otp = Math.floor(100000 + Math.random() * 900000).toString();
-      const hashedOtp = crypto.createHash("sha256").update(otp).digest("hex)");
+      const hashedOtp = crypto.createHash("sha256").update(otp).digest("hex"); // <-- fixed here
 
       user.resetPassToken = hashedOtp;
-      user.resetPassExpires = Date.now() + 15 * 60 * 1000; // otp expires in 15 mins
+      user.resetPassExpires = Date.now() + 15 * 60 * 1000; // 15 mins
 
       await user.save();
 
@@ -175,7 +169,7 @@ const userController = {
       const mailOptions = {
         from: process.env.EMAIL_USER,
         to: user.email,
-        subject: "Password Reset OTP",
+        subject: "TicketMan - Password Reset OTP",
         text: `Your OTP is: ${otp}\n\nThis OTP is valid for 15 minutes only!`,
         html: `
         <h1>Password Reset</h1>
@@ -187,9 +181,7 @@ const userController = {
 
       await transporter.sendMail(mailOptions);
 
-      res
-        .status(200)
-        .json({ message: "Password reset OTP sent to your email" });
+      res.status(200).json({ message: "Password reset OTP sent to your email" });
     } catch (error) {
       res.status(500).json({ message: error.message });
     }
@@ -442,6 +434,50 @@ const userController = {
     } catch (error) {
       console.error("Error uploading profile picture:", error);
       res.status(500).json({ message: "Internal server error" });
+    }
+  },
+
+  // Change password with OTP
+  changePasswordWithOtp: async (req, res) => {
+    try {
+      const { email, otp, newPassword } = req.body;
+      if (!email || !otp || !newPassword) {
+        return res.status(400).json({ message: "All fields are required" });
+      }
+
+      // Password restriction (same as register)
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters" });
+      }
+
+      const user = await userModel.findOne({ email });
+      if (!user || !user.resetPassToken || !user.resetPassExpires) {
+        return res.status(400).json({ message: "Invalid or expired OTP" });
+      }
+
+      if (user.resetPassExpires < Date.now()) {
+        return res.status(400).json({ message: "OTP has expired" });
+      }
+
+      const hashedOtp = crypto.createHash("sha256").update(otp).digest("hex");
+      if (hashedOtp !== user.resetPassToken) {
+        return res.status(400).json({ message: "Invalid or expired OTP" });
+      }
+
+      // Check if new password is the same as the old one
+      const isSame = await bcrypt.compare(newPassword, user.password);
+      if (isSame) {
+        return res.status(400).json({ message: "New password cannot be the same as the old password" });
+      }
+
+      user.password = await bcrypt.hash(newPassword, 10);
+      user.resetPassToken = undefined;
+      user.resetPassExpires = undefined;
+      await user.save();
+
+      res.status(200).json({ message: "Password changed successfully" });
+    } catch (error) {
+      res.status(500).json({ message: error.message });
     }
   },
 
