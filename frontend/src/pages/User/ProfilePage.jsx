@@ -1,44 +1,24 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import "../../stylesheets/profile.css";
 import { format } from "date-fns";
+import { useAuth } from "../../context/AuthContext";
+import { toast } from "react-toastify";
 
 function Profile() {
-    const [user, setUser] = useState(null);
-    const [error, setError] = useState("");
     const navigate = useNavigate();
-
-    useEffect(() => {
-        const fetchUserProfile = async () => {
-            try {
-                const response = await axios.get("http://localhost:8000/api/v1/users/profile", {
-                    withCredentials: true,
-                });
-                setUser(response.data);
-            } catch (error) {
-                setError("Failed to fetch user profile. Please try again.");
-                console.log(error);
-            }
-        };
-        fetchUserProfile();
-    }, []);
+    const { user, logout } = useAuth();
 
     const handleLogout = async () => {
         try {
-            await axios.post("http://localhost:8000/api/v1/users/logout", {}, {
-                withCredentials: true,
-            });
+            await logout();
+            toast.success("Logged out successfully");
             navigate("/");
         } catch (error) {
-            setError("Failed to logout. Please try again.");
-            console.log(error);
+            toast.error("Failed to logout. Please try again.");
+            console.error("Logout error:", error);
         }
     };
-
-    if (error) {
-        return <div className="error-message">{error}</div>;
-    }
 
     if (!user) {
         return <div className="loading-message">Loading profile...</div>;
@@ -94,7 +74,7 @@ function Profile() {
                     </button>
                     <button
                         className="btn-yellow"
-                        onClick={() => navigate("/your-bookings")}
+                        onClick={() => navigate("/bookings")}
                         style={{ order: 1 }}
                     >
                         Your Bookings

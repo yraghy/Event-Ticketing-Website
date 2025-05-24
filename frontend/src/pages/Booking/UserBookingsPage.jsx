@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
     Container,
     Typography,
@@ -9,10 +9,11 @@ import {
     Alert,
     Button
 } from '@mui/material';
-import axios from 'axios';
+import axios from '../../config/axios';
 import { toast } from 'react-toastify';
 import BookingCard from './BookingCard';
 import CancelBookingModal from './CancelBookingModal';
+import { useAuth } from '../../context/AuthContext';
 
 const UserBookingsPage = () => {
     const [bookings, setBookings] = useState([]);
@@ -21,21 +22,62 @@ const UserBookingsPage = () => {
     const [selectedBooking, setSelectedBooking] = useState(null);
     const [cancelModalOpen, setCancelModalOpen] = useState(false);
     const [cancelLoading, setCancelLoading] = useState(false);
+    const { user } = useAuth();
+    const navigate = useNavigate();
 
     useEffect(() => {
+        if (!user) {
+            navigate('/login');
+            return;
+        }
         fetchBookings();
-    }, []);
+    }, [user, navigate]);
 
     const fetchBookings = async () => {
         try {
-            const response = await axios.get('/api/bookings/user');
-            const bookingsData = response.data.bookings || response.data || [];
-            setBookings(Array.isArray(bookingsData) ? bookingsData : []);
+            setLoading(true);
             setError(null);
+            const response = await axios.get('/users/bookings');
+            console.log('Raw bookings response:', response.data);
+
+            let bookingsData;
+            if (response.data.bookings) {
+                bookingsData = response.data.bookings;
+            } else if (Array.isArray(response.data)) {
+                bookingsData = response.data;
+            } else {
+                bookingsData = [];
+            }
+
+            // Ensure each booking has the required properties and proper data types
+            bookingsData = bookingsData.map(booking => {
+                console.log('Processing booking:', booking); // Debug log
+                return {
+                    ...booking,
+                    status: booking.status || 'Confirmed',
+                    numberOfTickets: parseInt(booking.numberOfTickets) || 0,
+                    event: {
+                        ...booking.event,
+                        ticketPricing: parseFloat(booking.event?.ticketPricing) || 0
+                    }
+                };
+            });
+
+            console.log('Processed bookings:', bookingsData); // Debug log
+            setBookings(bookingsData);
         } catch (err) {
             console.error('Error fetching bookings:', err);
             setBookings([]);
-            setError(err.response?.data?.message || 'Failed to fetch bookings');
+            if (err.response?.status === 401) {
+                toast.error('Please login to view your bookings');
+                navigate('/login');
+            } else if (err.response?.status === 403) {
+                toast.error('You are not authorized to view these bookings');
+                navigate('/unauthorized');
+            } else {
+                setError('Failed to fetch bookings. Please try again later.');
+                toast.error('Error loading bookings');
+            }
         } finally {
             setLoading(false);
         }
@@ -51,13 +93,25 @@ const UserBookingsPage = () => {
 
         setCancelLoading(true);
         try {
-            await axios.patch(`/api/bookings/${selectedBooking._id}/cancel`);
+            // Cancel booking and return tickets in one operation
+            await axios.delete(`/bookings/${selectedBooking._id}`, {
+                data: {
+                    eventId: selectedBooking.event._id,
+                    numberOfTickets: selectedBooking.numberOfTicketsBooked
+                }
+            });
+
             toast.success('Booking cancelled successfully');
-            fetchBookings();
+            fetchBookings(); // Refresh the bookings list
             setCancelModalOpen(false);
         } catch (err) {
             console.error('Error cancelling booking:', err);
-            toast.error(err.response?.data?.message || 'Failed to cancel booking');
+            if (err.response?.status === 401) {
+                toast.error('Please login to cancel your booking');
+                navigate('/login');
+            } else {
+                toast.error(err.response?.data?.message || 'Failed to cancel booking. Please try again.');
+            }
         } finally {
             setCancelLoading(false);
         }
@@ -84,14 +138,14 @@ const UserBookingsPage = () => {
                     </Alert>
                 )}
 
-                {!Array.isArray(bookings) || bookings.length === 0 ? (
+                {!bookings || bookings.length === 0 ? (
                     <Box textAlign="center" py={4}>
                         <Alert severity="info" sx={{ mb: 3 }}>
                             You haven't made any bookings yet.
                         </Alert>
                         <Button
                             component={Link}
-                            to="/"
+                            to="/events"
                             variant="contained"
                             color="primary"
                         >

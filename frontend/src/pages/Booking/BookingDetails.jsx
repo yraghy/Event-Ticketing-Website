@@ -1,131 +1,174 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Card, CardContent, Typography, Button, Box, CircularProgress, Alert } from '@mui/material';
+import {
+  Container,
+  Paper,
+  Typography,
+  Box,
+  Grid,
+  Button,
+  CircularProgress,
+  Alert,
+  Divider,
+  Chip
+} from '@mui/material';
 import axios from 'axios';
-import { format } from 'date-fns';
+import { toast } from 'react-toastify';
+import BookingStatusIndicator from './BookingStatusIndicator';
+import PaymentSummary from './PaymentSummary';
+import BookingShareOptions from './BookingShareOptions';
 
 const BookingDetails = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
   const [booking, setBooking] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const { id } = useParams();
-  const navigate = useNavigate();
+  const [cancelLoading, setCancelLoading] = useState(false);
 
   useEffect(() => {
-    const fetchBookingDetails = async () => {
-      try {
-        const response = await axios.get(`/api/bookings/${id}`);
-        setBooking(response.data);
-        setError(null);
-      } catch (err) {
-        setError(err.response?.data?.message || 'Failed to fetch booking details');
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchBookingDetails();
   }, [id]);
 
-  const handleCancelBooking = async () => {
+  const fetchBookingDetails = async () => {
     try {
-      await axios.patch(`/api/bookings/${id}/cancel`);
-      // Refresh booking details
       const response = await axios.get(`/api/bookings/${id}`);
       setBooking(response.data);
       setError(null);
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to cancel booking');
+      console.error('Error fetching booking details:', err);
+      setError(err.response?.data?.message || 'Failed to fetch booking details');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCancelBooking = async () => {
+    if (!window.confirm('Are you sure you want to cancel this booking?')) {
+      return;
+    }
+
+    setCancelLoading(true);
+    try {
+      await axios.patch(`/api/bookings/${id}/cancel`);
+      toast.success('Booking cancelled successfully');
+      fetchBookingDetails();
+    } catch (err) {
+      console.error('Error cancelling booking:', err);
+      toast.error(err.response?.data?.message || 'Failed to cancel booking');
+    } finally {
+      setCancelLoading(false);
     }
   };
 
   if (loading) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
-        <CircularProgress />
-      </Box>
+        <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+          <CircularProgress />
+        </Box>
     );
   }
 
   if (error) {
     return (
-      <Box m={2}>
-        <Alert severity="error">{error}</Alert>
-      </Box>
+        <Container maxWidth="md">
+          <Alert severity="error" sx={{ mt: 4 }}>
+            {error}
+          </Alert>
+        </Container>
     );
   }
 
   if (!booking) {
     return (
-      <Box m={2}>
-        <Alert severity="info">Booking not found</Alert>
-      </Box>
+        <Container maxWidth="md">
+          <Alert severity="info" sx={{ mt: 4 }}>
+            Booking not found
+          </Alert>
+        </Container>
     );
   }
 
   return (
-    <Box m={2}>
-      <Card>
-        <CardContent>
-          <Typography variant="h5" gutterBottom>
-            Booking Details
-          </Typography>
-          
-          <Typography variant="h6" color="primary" gutterBottom>
-            {booking.event.title}
-          </Typography>
+      <Container maxWidth="md">
+        <Box my={4}>
+          <Paper elevation={3} sx={{ p: 3 }}>
+            <Grid container spacing={3}>
+              <Grid item xs={12}>
+                <Box display="flex" justifyContent="space-between" alignItems="center">
+                  <Typography variant="h4">
+                    Booking Details
+                  </Typography>
+                  <BookingStatusIndicator status={booking.status} />
+                </Box>
+                <Divider sx={{ my: 2 }} />
+              </Grid>
 
-          <Box my={2}>
-            <Typography variant="body1">
-              <strong>Booking ID:</strong> {booking._id}
-            </Typography>
-            <Typography variant="body1">
-              <strong>Status:</strong> {booking.status}
-            </Typography>
-            <Typography variant="body1">
-              <strong>Number of Tickets:</strong> {booking.quantity}
-            </Typography>
-            <Typography variant="body1">
-              <strong>Total Price:</strong> ${booking.totalPrice}
-            </Typography>
-            <Typography variant="body1">
-              <strong>Booking Date:</strong> {format(new Date(booking.createdAt), 'PPP')}
-            </Typography>
-          </Box>
+              <Grid item xs={12}>
+                <Typography variant="h5" gutterBottom>
+                  {booking.event.title}
+                </Typography>
+                <Typography variant="body1" color="text.secondary" gutterBottom>
+                  Booking ID: {booking._id}
+                </Typography>
+              </Grid>
 
-          <Box my={2}>
-            <Typography variant="h6" gutterBottom>
-              Event Details
-            </Typography>
-            <Typography variant="body1">
-              <strong>Date:</strong> {format(new Date(booking.event.date), 'PPP')}
-            </Typography>
-            <Typography variant="body1">
-              <strong>Location:</strong> {booking.event.location}
-            </Typography>
-          </Box>
+              <Grid item xs={12} sm={6}>
+                <Typography variant="subtitle1" gutterBottom>
+                  Event Date & Time
+                </Typography>
+                <Typography variant="body1" gutterBottom>
+                  {new Date(booking.event.date).toLocaleString()}
+                </Typography>
+              </Grid>
 
-          <Box mt={3} display="flex" gap={2}>
-            <Button
-              variant="contained"
-              color="primary"
-              onClick={() => navigate('/bookings')}
-            >
-              Back to Bookings
-            </Button>
-            {booking.status === 'Confirmed' && (
-              <Button
-                variant="contained"
-                color="error"
-                onClick={handleCancelBooking}
-              >
-                Cancel Booking
-              </Button>
-            )}
-          </Box>
-        </CardContent>
-      </Card>
-    </Box>
+              <Grid item xs={12} sm={6}>
+                <Typography variant="subtitle1" gutterBottom>
+                  Location
+                </Typography>
+                <Typography variant="body1" gutterBottom>
+                  {booking.event.location}
+                </Typography>
+              </Grid>
+
+              <Grid item xs={12}>
+                <Divider sx={{ my: 2 }} />
+                <PaymentSummary
+                    numberOfTickets={booking.numberOfTickets}
+                    pricePerTicket={booking.event.ticketPricing}
+                    totalPrice={booking.totalPrice}
+                />
+                <Divider sx={{ my: 2 }} />
+              </Grid>
+
+              <Grid item xs={12}>
+                <Box display="flex" justifyContent="space-between" alignItems="center">
+                  <Button
+                      variant="outlined"
+                      onClick={() => navigate('/bookings')}
+                  >
+                    Back to My Bookings
+                  </Button>
+                  {booking.status === 'Confirmed' && (
+                      <Button
+                          variant="contained"
+                          color="error"
+                          onClick={handleCancelBooking}
+                          disabled={cancelLoading}
+                      >
+                        {cancelLoading ? <CircularProgress size={24} /> : 'Cancel Booking'}
+                      </Button>
+                  )}
+                </Box>
+              </Grid>
+
+              <Grid item xs={12}>
+                <BookingShareOptions bookingId={booking._id} />
+              </Grid>
+            </Grid>
+          </Paper>
+        </Box>
+      </Container>
   );
 };
 

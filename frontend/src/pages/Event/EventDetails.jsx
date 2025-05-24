@@ -1,468 +1,413 @@
 import React, { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import axios from "../../config/axios";
+import "../../stylesheets/EventDetails.css";
+import { useAuth } from "../../context/AuthContext";
+import { toast } from "react-toastify";
 import {
-  Container,
-  Typography,
-  Box,
-  CircularProgress,
-  Alert,
-  Chip,
-  Button,
-  Grid,
-  Paper,
-  Divider,
-  Card,
-  CardMedia,
-  CardContent,
-  IconButton,
-  Breadcrumbs,
-  Link,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
-  Snackbar,
-  Rating,
-  Avatar,
-  Tooltip,
+  Button,
+  Typography,
+  Box,
+  TextField,
+  CircularProgress
 } from "@mui/material";
-import { format } from "date-fns";
-import { useParams, useNavigate, Link as RouterLink } from "react-router-dom";
-import LocationOnIcon from "@mui/icons-material/LocationOn";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import PersonIcon from "@mui/icons-material/Person";
-import ConfirmationNumberIcon from "@mui/icons-material/ConfirmationNumber";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import ShareIcon from "@mui/icons-material/Share";
-import AccessTimeIcon from "@mui/icons-material/AccessTime";
-import CategoryIcon from "@mui/icons-material/Category";
-import VerifiedIcon from "@mui/icons-material/Verified";
-import axios from "../../config/axios";
-import { toast } from "react-toastify";
-
-// Default placeholder image
-const DEFAULT_IMAGE =
-  "https://placehold.co/600x400/e9ecef/495057?text=Event+Image";
 
 const EventDetails = () => {
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [openDialog, setOpenDialog] = useState(false);
+  const [ticketQuantity, setTicketQuantity] = useState(1);
+  const [organizerDetails, setOrganizerDetails] = useState(null);
+  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   useEffect(() => {
     const fetchEventDetails = async () => {
+      setLoading(true);
       try {
-        setLoading(true);
         const response = await axios.get(`/events/${id}`);
         setEvent(response.data);
+
+        if (response.data.organizer) {
+          try {
+            const orgResponse = await axios.get(`/users/${response.data.organizer}`);
+            setOrganizerDetails(orgResponse.data);
+          } catch (orgErr) {
+            console.error("Error fetching organizer details:", orgErr);
+          }
+        }
+
         setError(null);
-        // Set page title for SEO
-        document.title = `${response.data.title} - EventTix`;
       } catch (err) {
         console.error("Error fetching event details:", err);
         setError(
-          err.response?.data?.message || "Failed to fetch event details"
+            err.response?.data?.message ||
+            "Failed to load event details. Please try again later."
         );
-        toast.error("Failed to fetch event details");
       } finally {
         setLoading(false);
       }
     };
 
     fetchEventDetails();
-
-    // Cleanup function
-    return () => {
-      document.title = "EventTix"; // Reset title on unmount
-    };
   }, [id]);
 
-  const handleBuyTicket = () => {
-    if (event.remainingTickets > 0) {
-      setOpenDialog(true);
+  const handleQuantityChange = (e) => {
+    const value = parseInt(e.target.value);
+    const maxTickets = event?.remainingTickets || 0;
+    if (value > 0 && value <= maxTickets) {
+      setTicketQuantity(value);
     }
   };
 
-  const confirmPurchase = () => {
-    setOpenDialog(false);
-    navigate(`/purchase/${id}`);
+  const handlePurchaseClick = () => {
+    if (!user) {
+      toast.error("Please login to purchase tickets");
+      navigate("/login");
+      return;
+    }
+    setIsBookingModalOpen(true);
   };
 
-  const cancelPurchase = () => {
-    setOpenDialog(false);
+  const handlePurchaseConfirm = async () => {
+    if (!user) {
+      toast.error("Please login to purchase tickets");
+      navigate("/login");
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      // First check availability
+      const availabilityCheck = await axios.get(`/events/${id}`);
+      const event = availabilityCheck.data;
+
+      if (!event.remainingTickets || event.remainingTickets < ticketQuantity) {
+        toast.error("Sorry, not enough tickets available.");
+        setIsBookingModalOpen(false);
+        return;
+      }
+
+      // Proceed with booking
+      const response = await axios.post(`/bookings`, {
+        eventId: id,
+        numberOfTickets: ticketQuantity
+      });
+
+      if (response.data) {
+        toast.success("Tickets booked successfully!");
+        setIsBookingModalOpen(false);
+        // Redirect to bookings page after a short delay to show the success message
+        setTimeout(() => {
+          navigate("/bookings");
+        }, 1500);
+      }
+    } catch (error) {
+      console.error('Booking error:', error);
+      toast.error(error.response?.data?.message || "Failed to book tickets. Please try again.");
+      if (error.response?.status === 400) {
+        setIsBookingModalOpen(false);
+      }
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
-  const handleShare = () => {
-    if (navigator.share) {
-      navigator
-        .share({
-          title: event.title,
-          text: `Check out this event: ${event.title}`,
-          url: window.location.href,
-        })
-        .catch((error) => console.error("Error sharing:", error));
+  // Format date for display
+  const formatDate = (dateString) => {
+    if (!dateString) return "TBA";
+    try {
+      const options = {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      };
+      return new Date(dateString).toLocaleDateString(undefined, options);
+    } catch {
+      return "Invalid date";
+    }
+  };
+
+  // Check if event is available for purchase
+  const isEventAvailable = () => {
+    if (!event) return false;
+
+    const now = new Date();
+    const eventDate = new Date(event.date);
+    const hasRemainingTickets = (event.remainingTickets || 0) > 0;
+    const isApproved = event.status === "approved" || !event.status;
+
+    return eventDate > now && hasRemainingTickets && isApproved;
+  };
+
+  // Get event status badge text and class
+  const getEventStatus = () => {
+    if (!event) return { text: "Unknown", className: "status-unknown" };
+
+    const now = new Date();
+    const eventDate = new Date(event.date);
+
+    if (event.status === "pending") {
+      return { text: "Pending Approval", className: "event-pending" };
+    } else if (event.status === "rejected") {
+      return { text: "Rejected", className: "event-rejected" };
+    } else if (eventDate < now) {
+      return { text: "Event Ended", className: "event-past" };
+    } else if ((event.remainingTickets || 0) === 0) {
+      return { text: "Sold Out", className: "event-sold-out" };
     } else {
-      // Fallback - copy to clipboard
-      navigator.clipboard.writeText(window.location.href);
-      toast.success("Link copied to clipboard!");
+      return { text: "Upcoming", className: "event-upcoming" };
     }
   };
 
   if (loading) {
     return (
-      <Box
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
-        minHeight="60vh"
-      >
-        <CircularProgress />
-      </Box>
+        <div className="loading-container">
+          <div className="spinner">
+            <span className="visually-hidden">Loading event details...</span>
+          </div>
+        </div>
     );
   }
 
   if (error) {
     return (
-      <Container sx={{ mt: 4 }}>
-        <Alert severity="error">{error}</Alert>
-      </Container>
+        <div className="error-container">
+          <div className="error-alert">
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+            >
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12" y2="16"></line>
+            </svg>
+            <h2>Error</h2>
+            <p>{error}</p>
+            <button onClick={() => navigate(-1)} className="btn-back">
+              Go Back
+            </button>
+          </div>
+        </div>
     );
   }
 
   if (!event) {
     return (
-      <Container sx={{ mt: 4 }}>
-        <Alert severity="info">Event not found</Alert>
-      </Container>
+        <div className="not-found-container">
+          <h2>Event Not Found</h2>
+          <p>The event you're looking for doesn't exist or has been removed.</p>
+          <button onClick={() => navigate("/events")} className="btn-back">
+            Browse Events
+          </button>
+        </div>
     );
   }
 
+  const status = getEventStatus();
+
   return (
-    <Container sx={{ mt: 4, mb: 8 }}>
-      {/* Breadcrumbs navigation */}
-      <Breadcrumbs aria-label="breadcrumb" sx={{ mb: 2 }}>
-        <Link component={RouterLink} to="/" color="inherit">
-          Home
-        </Link>
-        <Link component={RouterLink} to="/events" color="inherit">
-          Events
-        </Link>
-        <Typography color="text.primary">{event.title}</Typography>
-      </Breadcrumbs>
-
-      {/* Back button */}
-      <Box sx={{ mb: 3 }}>
-        <Button
-          startIcon={<ArrowBackIcon />}
-          onClick={() => navigate("/events")}
-          variant="text"
-          color="primary"
-        >
-          Back to Events
-        </Button>
-      </Box>
-
-      <Card elevation={3} sx={{ overflow: "hidden", mb: 4, borderRadius: 2 }}>
-        <Box sx={{ position: "relative" }}>
-          <CardMedia
-            component="img"
-            height="100"
-            image={
-              event.image
-                ? `data:${event.image.contentType};base64,${
-                    typeof event.image.data === "string"
-                      ? event.image.data
-                      : btoa(
-                          String.fromCharCode(
-                            ...new Uint8Array(event.image.data)
-                          )
-                        )
-                  }`
-                : DEFAULT_IMAGE
-            }
-            alt={event.title}
-            sx={{ objectFit: "cover" }}
-          />
-
-          {/* Event status badge */}
-          <Chip
-            label={
-              event.status === "approved"
-                ? "Confirmed Event"
-                : "Pending Approval"
-            }
-            color={event.status === "approved" ? "success" : "warning"}
-            icon={event.status === "approved" ? <VerifiedIcon /> : null}
-            sx={{
-              position: "absolute",
-              top: 16,
-              right: 16,
-              fontWeight: "bold",
-            }}
-          />
-        </Box>
-
-        <CardContent sx={{ p: 4 }}>
-          <Box
-            display="flex"
-            justifyContent="space-between"
-            alignItems="flex-start"
-            mb={3}
+      <>
+        <div className="event-details-container">
+          <div
+              className="event-hero"
+              style={event.image ? { backgroundImage: `url(${event.image})` } : {}}
           >
-            <Box>
-              <Typography
-                variant="h3"
-                component="h1"
-                gutterBottom
-                fontWeight="bold"
-              >
-                {event.title}
+            <div className="event-hero-overlay">
+              <div className="event-hero-content">
+                <h1 className="eventDetails-title">{event.title}</h1>
+                <div className="event-badges">
+                <span className="event-category">
+                  {event.category || "General"}
+                </span>
+                  <span className={status.className}>{status.text}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="event-details-content">
+            <div className="event-main-info">
+              <div className="event-info-card">
+                <div className="event-detail-item">
+                  <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                  >
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <div>
+                    <h3>Date & Time</h3>
+                    <p>{formatDate(event.date)}</p>
+                  </div>
+                </div>
+
+                <div className="event-detail-item">
+                  <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                  >
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                  <div>
+                    <h3>Location</h3>
+                    <p>{event.location}</p>
+                  </div>
+                </div>
+
+                <div className="event-detail-item">
+                  <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                  >
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <div>
+                    <h3>Organizer</h3>
+                    <p>{organizerDetails?.name || "Unknown"}</p>
+                  </div>
+                </div>
+
+                <div className="event-detail-item">
+                  <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                  >
+                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                  </svg>
+                  <div>
+                    <h3>Price</h3>
+                    <p>${event.ticketPricing}</p>
+                  </div>
+                </div>
+
+                <div className="event-detail-item">
+                  <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                  >
+                    <path d="M20 12H4"></path>
+                    <path d="M20 6H4"></path>
+                    <path d="M20 18H4"></path>
+                  </svg>
+                  <div>
+                    <h3>Available Tickets</h3>
+                    <p>{event.remainingTickets}</p>
+                  </div>
+                </div>
+
+                {isEventAvailable() && (
+                    <div className="ticket-purchase-section">
+                      <div className="quantity-selector">
+                        <label htmlFor="ticketQuantity">Number of Tickets:</label>
+                        <input
+                            type="number"
+                            id="ticketQuantity"
+                            min="1"
+                            max={event.remainingTickets}
+                            value={ticketQuantity}
+                            onChange={handleQuantityChange}
+                        />
+                      </div>
+                      <button
+                          className="btn-purchase"
+                          onClick={handlePurchaseClick}
+                          disabled={!isEventAvailable()}
+                      >
+                        Purchase Tickets
+                      </button>
+                    </div>
+                )}
+              </div>
+
+              <div className="event-description">
+                <h2>About This Event</h2>
+                <p>{event.description}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Booking Confirmation Modal */}
+        <Dialog open={isBookingModalOpen} onClose={() => setIsBookingModalOpen(false)}>
+          <DialogTitle>Confirm Your Booking</DialogTitle>
+          <DialogContent>
+            <Box sx={{ mb: 2 }}>
+              <Typography variant="h6">{event?.title}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {formatDate(event?.date)}
               </Typography>
-              <Box display="flex" flexWrap="wrap" gap={1} mb={2}>
-                <Chip
-                  label={event.category || "Other"}
-                  color="primary"
-                  variant="outlined"
-                  icon={<CategoryIcon />}
-                  size="medium"
-                />
-                {event.tags &&
-                  event.tags.map((tag, index) => (
-                    <Chip key={index} label={tag} size="small" />
-                  ))}
-              </Box>
             </Box>
 
-            <Tooltip title="Share this event">
-              <IconButton
-                aria-label="share"
-                onClick={handleShare}
+            <Box sx={{ mb: 2 }}>
+              <Typography variant="subtitle1">Booking Summary</Typography>
+              <Typography>Quantity: {ticketQuantity} tickets</Typography>
+              <Typography>Price per ticket: ${event?.ticketPricing}</Typography>
+              <Typography variant="h6" sx={{ mt: 1 }}>
+                Total: ${(event?.ticketPricing * ticketQuantity).toFixed(2)}
+              </Typography>
+            </Box>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setIsBookingModalOpen(false)}>Cancel</Button>
+            <Button
+                onClick={handlePurchaseConfirm}
+                variant="contained"
                 color="primary"
-                sx={{
-                  bgcolor: "rgba(25, 118, 210, 0.08)",
-                  height: 48,
-                  width: 48,
-                }}
-              >
-                <ShareIcon />
-              </IconButton>
-            </Tooltip>
-          </Box>
-
-          <Grid container spacing={4}>
-            <Grid item xs={12} md={8}>
-              <Paper
-                elevation={0}
-                sx={{ p: 4, bgcolor: "#f8f9fa", borderRadius: 2, mb: 4 }}
-              >
-                <Typography variant="h5" gutterBottom fontWeight="medium">
-                  About This Event
-                </Typography>
-                <Typography variant="body1" paragraph sx={{ lineHeight: 1.8 }}>
-                  {event.description}
-                </Typography>
-              </Paper>
-
-              <Paper
-                elevation={0}
-                sx={{ p: 4, bgcolor: "#f8f9fa", borderRadius: 2 }}
-              >
-                <Typography variant="h5" gutterBottom fontWeight="medium">
-                  Event Details
-                </Typography>
-
-                <Grid container spacing={3}>
-                  <Grid item xs={12} md={6}>
-                    <Box sx={{ mb: 3 }}>
-                      <Box display="flex" alignItems="center" mb={1.5}>
-                        <CalendarTodayIcon
-                          sx={{ mr: 2, color: "primary.main" }}
-                        />
-                        <Typography variant="subtitle1" fontWeight="medium">
-                          Date & Time
-                        </Typography>
-                      </Box>
-                      <Typography variant="body1" sx={{ ml: 6 }}>
-                        {format(new Date(event.date), "EEEE, MMMM d, yyyy")}
-                      </Typography>
-                      <Typography variant="body1" sx={{ ml: 6 }}>
-                        {format(new Date(event.date), "h:mm a")}
-                      </Typography>
-                    </Box>
-
-                    <Box>
-                      <Box display="flex" alignItems="center" mb={1.5}>
-                        <AccessTimeIcon sx={{ mr: 2, color: "primary.main" }} />
-                        <Typography variant="subtitle1" fontWeight="medium">
-                          Duration
-                        </Typography>
-                      </Box>
-                      <Typography variant="body1" sx={{ ml: 6 }}>
-                        {event.duration || "2 hours"}{" "}
-                        {/* Fallback if duration not specified */}
-                      </Typography>
-                    </Box>
-                  </Grid>
-
-                  <Grid item xs={12} md={6}>
-                    <Box sx={{ mb: 3 }}>
-                      <Box display="flex" alignItems="center" mb={1.5}>
-                        <LocationOnIcon sx={{ mr: 2, color: "primary.main" }} />
-                        <Typography variant="subtitle1" fontWeight="medium">
-                          Location
-                        </Typography>
-                      </Box>
-                      <Typography variant="body1" sx={{ ml: 6 }}>
-                        {event.location}
-                      </Typography>
-                    </Box>
-
-                    <Box>
-                      <Box display="flex" alignItems="center" mb={1.5}>
-                        <PersonIcon sx={{ mr: 2, color: "primary.main" }} />
-                        <Typography variant="subtitle1" fontWeight="medium">
-                          Organizer
-                        </Typography>
-                      </Box>
-                      <Box display="flex" alignItems="center" sx={{ ml: 6 }}>
-                        <Avatar sx={{ mr: 2, width: 24, height: 24 }}>
-                          {(event.organizer?.name || "U")[0]}
-                        </Avatar>
-                        <Typography variant="body1">
-                          {event.organizer?.name || "Unknown"}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </Grid>
-                </Grid>
-              </Paper>
-            </Grid>
-
-            <Grid item xs={12} md={4}>
-              <Paper
-                elevation={3}
-                sx={{ p: 4, borderRadius: 2, position: "sticky", top: 20 }}
-              >
-                <Typography variant="h5" gutterBottom fontWeight="medium">
-                  Ticket Information
-                </Typography>
-
-                <Box sx={{ mb: 3, p: 2, bgcolor: "#f8f9fa", borderRadius: 1 }}>
-                  <Box display="flex" justifyContent="space-between" mb={1}>
-                    <Typography variant="body1" color="text.secondary">
-                      Price:
-                    </Typography>
-                    <Typography
-                      variant="h6"
-                      fontWeight="bold"
-                      color="primary.main"
-                    >
-                      ${event.ticketPricing}
-                    </Typography>
-                  </Box>
-
-                  <Box display="flex" justifyContent="space-between">
-                    <Typography variant="body1" color="text.secondary">
-                      Available:
-                    </Typography>
-                    <Typography
-                      variant="body1"
-                      fontWeight="bold"
-                      color={
-                        event.remainingTickets > 10
-                          ? "success.main"
-                          : event.remainingTickets > 0
-                          ? "warning.main"
-                          : "error.main"
-                      }
-                    >
-                      {event.remainingTickets} / {event.totalTickets}
-                    </Typography>
-                  </Box>
-                </Box>
-
-                <Button
-                  variant="contained"
-                  color="primary"
-                  size="large"
-                  fullWidth
-                  startIcon={<ConfirmationNumberIcon />}
-                  onClick={handleBuyTicket}
-                  disabled={event.remainingTickets <= 0}
-                  sx={{
-                    py: 1.5,
-                    borderRadius: 2,
-                    fontWeight: "bold",
-                    boxShadow: "0 4px 12px rgba(25, 118, 210, 0.3)",
-                  }}
-                >
-                  {event.remainingTickets > 0 ? "Get Tickets" : "Sold Out"}
-                </Button>
-
-                {event.remainingTickets <= 10 && event.remainingTickets > 0 && (
-                  <Alert
-                    severity="warning"
-                    sx={{ mt: 2, borderRadius: 1 }}
-                    variant="filled"
-                  >
-                    Only {event.remainingTickets} tickets left!
-                  </Alert>
-                )}
-
-                {event.remainingTickets <= 0 && (
-                  <Alert
-                    severity="error"
-                    sx={{ mt: 2, borderRadius: 1 }}
-                    variant="filled"
-                  >
-                    This event is sold out.
-                  </Alert>
-                )}
-
-                <Box sx={{ mt: 4 }}>
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{ mb: 1 }}
-                  >
-                    * Tickets are non-refundable
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    * Please arrive 15 minutes before the event
-                  </Typography>
-                </Box>
-              </Paper>
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-
-      {/* Confirmation Dialog */}
-      <Dialog open={openDialog} onClose={cancelPurchase}>
-        <DialogTitle>Confirm Ticket Purchase</DialogTitle>
-        <DialogContent>
-          <Typography>
-            You are about to purchase tickets for "{event.title}". Continue to
-            the payment process?
-          </Typography>
-          <Box mt={2}>
-            <Typography variant="body2" color="text.secondary">
-              Price: ${event.ticketPricing} per ticket
-            </Typography>
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={cancelPurchase} color="inherit">
-            Cancel
-          </Button>
-          <Button onClick={confirmPurchase} color="primary" variant="contained">
-            Continue to Payment
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Container>
+                disabled={isProcessing}
+            >
+              {isProcessing ? <CircularProgress size={24} /> : 'Confirm Purchase'}
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </>
   );
 };
 
