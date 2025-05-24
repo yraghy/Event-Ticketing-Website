@@ -118,8 +118,8 @@ const EventController = {
     } catch (error) {
       console.error("Error fetching approved events:", error);
       res
-        .status(500)
-        .json({ message: "Error fetching approved events", error });
+          .status(500)
+          .json({ message: "Error fetching approved events", error });
     }
   },
 
@@ -131,6 +131,64 @@ const EventController = {
     } catch (error) {
       console.error("Error fetching all events:", error);
       res.status(500).json({ message: "Error fetching all events", error });
+    }
+  },
+
+  // Approve an event (Admin only)
+  ApproveEvent: async (req, res) => {
+    try {
+      const { id } = req.params;
+
+      // Check if the user is an admin
+      if (req.user.role !== "System Admin") {
+        return res.status(403).json({ message: "Only admins can approve events" });
+      }
+
+      const event = await EventModel.findById(id);
+      if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+
+      if (event.status === 'approved') {
+        return res.status(400).json({ message: "Event is already approved" });
+      }
+
+      event.status = 'approved';
+      await event.save();
+
+      res.status(200).json({ message: "Event approved successfully", event });
+    } catch (error) {
+      console.error("Error approving event:", error);
+      res.status(500).json({ message: "Error approving event", error: error.message });
+    }
+  },
+
+  // Decline an event (Admin only)
+  DeclineEvent: async (req, res) => {
+    try {
+      const { id } = req.params;
+
+      // Check if the user is an admin
+      if (req.user.role !== "System Admin") {
+        return res.status(403).json({ message: "Only admins can decline events" });
+      }
+
+      const event = await EventModel.findById(id);
+      if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+
+      if (event.status === 'declined') {
+        return res.status(400).json({ message: "Event is already declined" });
+      }
+
+      event.status = 'declined';
+      await event.save();
+
+      res.status(200).json({ message: "Event declined successfully", event });
+    } catch (error) {
+      console.error("Error declining event:", error);
+      res.status(500).json({ message: "Error declining event", error: error.message });
     }
   },
 };

@@ -161,7 +161,7 @@ function Register() {
         </button>
 
         <p className="signup-link">
-          Already have an account? <Link to="/signin">Sign in</Link>
+          Already have an account? <Link to="/login">Sign in</Link>
         </p>
       </form>
     </div>
