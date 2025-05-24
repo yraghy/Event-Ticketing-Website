@@ -13,6 +13,22 @@ axios.interceptors.request.use(
         return config;
     },
     (error) => {
+        console.error('Request interceptor error:', error);
+        return Promise.reject(error);
+    }
+);
+
+// Add a response interceptor to handle common errors
+axios.interceptors.response.use(
+    (response) => {
+        return response;
+    },
+    (error) => {
+        console.error('API Error:', {
+            message: error.message,
+            response: error.response?.data,
+            status: error.response?.status
+        });
         return Promise.reject(error);
     }
 );
