@@ -16,4 +16,7 @@ router.post("/logout", userController.logout);
 // Forget password
 router.put("/forgetPassword", userController.forgetPassword);
 
+// Change password with OTP
+router.post("/changePasswordWithOtp", userController.changePasswordWithOtp);
+
 export default router;
