@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../../stylesheets/login.css";
 import axios from "../../config/axios";
-import { toast } from 'react-toastify';
+import { toast } from "react-toastify";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -32,10 +32,15 @@ function Login() {
       localStorage.setItem("user", JSON.stringify(response.data.user));
 
       toast.success("Login successful!");
-      navigate("/profile"); // or "/" depending on your UX flow
+      if (response.data.user.role === "System Admin") {
+        navigate("/admin/profile");
+      } else {
+        navigate("/profile"); // or "/" depending on your UX flow
+      }
     } catch (error) {
       toast.error(
-        error.response?.data?.message || "Login failed. Please check your credentials."
+        error.response?.data?.message ||
+          "Login failed. Please check your credentials."
       );
     } finally {
       setIsSubmitting(false);
