@@ -37,6 +37,14 @@ app.use(
 // Public routes
 app.use("/api/v1/auth", authRouter);
 
+// Public event routes
+app.use("/api/v1/events", (req, res, next) => {
+  if (req.method === "GET" && (req.path === "/" || req.path === "/approved" || req.path.match(/^\/[^/]+$/))) {
+    return EventRouter(req, res, next);
+  }
+  next();
+});
+
 // Protected routes
 app.use(authenticationMiddleware);
 app.use("/api/v1/events", EventRouter);

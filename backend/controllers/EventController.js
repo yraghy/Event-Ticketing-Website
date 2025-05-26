@@ -79,15 +79,40 @@ const EventController = {
   UpdateEvent: async (req, res) => {
     try {
       const { id } = req.params;
-      const updatedEvent = await EventModel.findByIdAndUpdate(id, req.body, {
-        new: true,
-      });
-      if (!updatedEvent) {
+      console.log('Updating event:', id);
+      console.log('Update data received:', req.body);
+
+      const event = await EventModel.findById(id);
+      
+      if (!event) {
+        console.log('Event not found:', id);
         return res.status(404).json({ message: "Event not found" });
       }
+
+      console.log('Current event state:', {
+        totalTickets: event.totalTickets,
+        remainingTickets: event.remainingTickets
+      });
+
+      // If total tickets is being updated, set remaining tickets to the new total
+      const updateData = {
+        ...req.body,
+        remainingTickets: req.body.totalTickets || event.totalTickets
+      };
+
+      console.log('Final update data:', updateData);
+
+      const updatedEvent = await EventModel.findByIdAndUpdate(
+        id, 
+        updateData,
+        { new: true }
+      );
+
+      console.log('Updated event:', updatedEvent);
       res.status(200).json(updatedEvent);
     } catch (error) {
-      res.status(500).json({ message: "Error updating event", error });
+      console.error("Error updating event:", error);
+      res.status(500).json({ message: "Error updating event", error: error.message });
     }
   },
   DeleteEvent: async (req, res) => {

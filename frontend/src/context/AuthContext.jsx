@@ -12,11 +12,14 @@ export const AuthProvider = ({ children }) => {
             const token = localStorage.getItem('token');
             if (token) {
                 try {
+                    // Set token in axios defaults
+                    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
                     const response = await axios.get('/users/profile');
                     setUser(response.data);
                 } catch (error) {
                     console.error('Error fetching user:', error);
                     localStorage.removeItem('token');
+                    delete axios.defaults.headers.common['Authorization'];
                 }
             }
             setLoading(false);
@@ -29,7 +32,12 @@ export const AuthProvider = ({ children }) => {
         try {
             const response = await axios.post('/auth/login', { email, password });
             const { token, user: userData } = response.data;
+            
+            // Store token and set axios default
             localStorage.setItem('token', token);
+            axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+            
+            // Update user state
             setUser(userData);
             return { success: true };
         } catch (error) {
@@ -48,6 +56,7 @@ export const AuthProvider = ({ children }) => {
             console.error('Logout error:', error);
         } finally {
             localStorage.removeItem('token');
+            delete axios.defaults.headers.common['Authorization'];
             setUser(null);
         }
     };

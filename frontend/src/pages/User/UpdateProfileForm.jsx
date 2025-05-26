@@ -5,6 +5,7 @@ import Cropper from "react-easy-crop";
 import getCroppedImg from "../../utils/cropImage";
 import imageCompression from "browser-image-compression";
 import "../../stylesheets/profile.css";
+import { Button } from "@mui/material";
 
 const UpdateProfileForm = () => {
     const [formData, setFormData] = useState({
@@ -109,9 +110,10 @@ const UpdateProfileForm = () => {
                 { withCredentials: true }
             );
             setSuccessMessage("Profile updated successfully!");
+            
             setTimeout(() => {
                 setSuccessMessage("");
-                navigate("/profile");
+                window.location.href = "/profile";
             }, 2000);
         } catch (error) {
             console.log(error);
@@ -150,12 +152,20 @@ const UpdateProfileForm = () => {
                     <div className="cropper-overlay">
                         <div className="cropper-modal">
                             <div style={{ display: "flex", justifyContent: "flex-end", width: "100%", gap: "1rem", marginBottom: "1rem" }}>
-                                <button onClick={handleCropSave} className="btn-yellow">
+                                <Button
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={handleCropSave}
+                                >
                                     Save Photo
-                                </button>
-                                <button onClick={() => setShowCropper(false)} className="btn-grey">
+                                </Button>
+                                <Button
+                                    variant="outlined"
+                                    color="primary"
+                                    onClick={() => setShowCropper(false)}
+                                >
                                     Cancel
-                                </button>
+                                </Button>
                             </div>
                             <div style={{ width: 300, height: 300, position: "relative" }}>
                                 <Cropper

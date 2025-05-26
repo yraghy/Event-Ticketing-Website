@@ -25,44 +25,66 @@ import MyEvents from "./pages/Event/MyEvents.jsx";
 import { AuthProvider } from './context/AuthContext';
 import 'react-toastify/dist/ReactToastify.css';
 import EventAnalytics from "./pages/Event/EventAnalytics.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
 function App() {
     return (
         <AuthProvider>
             <Navbar />
             <Routes>
+                {/* Public Routes */}
                 <Route path="/" element={<HomePage />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/contact" element={<Contact />} />
-                <Route path="/events" element={<EventList />} />
-                <Route path="/events/:id" element={<EventDetails />} />
-                <Route path="/profile" element={<Profile />} />
-                <Route path="/profile/edit" element={<UpdateProfileForm />} />
-                <Route path="/bookings" element={<UserBookingsPage />} />
-                <Route path="/bookings/:id" element={<BookingDetails />} />
-
-                <Route path="/AdminPage" element={<Admin />} />
-                <Route path="/my-events" element={<MyEvents />} />
-                <Route path="/my-events/new" element={<CreateEvent />} />
-                <Route path="/my-events/analytics" element={<EventAnalytics />} />
-                <Route path="/your-bookings" element={<UserBooking />} />
-                <Route path="/admin/users/edit/:userId" element={<UserRoleUpdate />} />
-                <Route
-                    path="/admin/users/delete/:userId"
-                    element={<ConfirmationDialog />}
-                />
-                <Route path="/admin/events" element={<AdminEventsPage />} />
-                <Route path="/admin/users" element={<AdminUsersPage />} />
-                <Route path="/admin/events/edit/:eventId" element={<EditEvent />} />
-
-                <Route path="/events/edit/:id" element={<EditEvent />} />
+                <Route path="/events" element={<ProtectedRoute requireAuth={false}><EventList /></ProtectedRoute>} />
+                <Route path="/events/:id" element={<ProtectedRoute requireAuth={false}><EventDetails /></ProtectedRoute>} />
                 <Route path="/unauthorized" element={<UnauthorizedPage />} />
+
+                {/* Protected Routes - Standard User */}
+                <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                <Route path="/profile/edit" element={<ProtectedRoute><UpdateProfileForm /></ProtectedRoute>} />
+                <Route path="/bookings" element={<ProtectedRoute allowedRoles={["Standard User"]}><UserBookingsPage /></ProtectedRoute>} />
+                <Route path="/bookings/:id" element={<ProtectedRoute allowedRoles={["Standard User"]}><BookingDetails /></ProtectedRoute>} />
+
+                {/* Protected Routes - Organizer */}
+                <Route path="/my-events" element={<ProtectedRoute allowedRoles={["Organizer"]}><MyEvents /></ProtectedRoute>} />
+                <Route
+                    path="/my-events/new"
+                    element={
+                        <ProtectedRoute allowedRoles={["Organizer"]}>
+                            <CreateEvent />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/my-events/edit/:eventId"
+                    element={
+                        <ProtectedRoute allowedRoles={["Organizer"]}>
+                            <EditEvent />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route path="/my-events/analytics" element={<ProtectedRoute allowedRoles={["Organizer"]}><EventAnalytics /></ProtectedRoute>} />
+
+                {/* Protected Routes - Admin */}
+                <Route path="/admin/events" element={<ProtectedRoute allowedRoles={["System Admin"]}><AdminEventsPage /></ProtectedRoute>} />
+                <Route path="/admin/users" element={<ProtectedRoute allowedRoles={["System Admin"]}><AdminUsersPage /></ProtectedRoute>} />
+                <Route path="/admin/users/edit/:userId" element={<ProtectedRoute allowedRoles={["System Admin"]}><UserRoleUpdate /></ProtectedRoute>} />
+                <Route path="/admin/users/delete/:userId" element={<ProtectedRoute allowedRoles={["System Admin"]}><ConfirmationDialog /></ProtectedRoute>} />
+                <Route path="/admin/events/edit/:eventId" element={<ProtectedRoute allowedRoles={["System Admin"]}><EditEvent /></ProtectedRoute>} />
             </Routes>
             <ToastContainer
-                position="top-right"
+                position="top-center"
                 autoClose={3000}
-                style={{ marginTop: '4rem' }}
+                hideProgressBar={false}
+                newestOnTop={false}
+                closeOnClick
+                rtl={false}
+                pauseOnFocusLoss
+                draggable
+                pauseOnHover
+                style={{ marginTop: '80px' }}
             />
         </AuthProvider>
     );

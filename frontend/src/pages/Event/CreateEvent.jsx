@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Container,
@@ -14,6 +14,7 @@ import {
 } from "@mui/material";
 import { toast } from 'react-toastify';
 import axios from "../../config/axios";
+import { useAuth } from "../../context/AuthContext";
 
 const CATEGORIES = [
   "Conference",
@@ -29,6 +30,7 @@ const ALLOWED_FILE_TYPES = ['image/jpeg', 'image/png', 'image/gif'];
 
 function CreateEvent() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -42,82 +44,28 @@ function CreateEvent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Check authentication on component mount
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
-    
-    console.log("Auth state:", { 
-      hasToken: !!token, 
-      user,
-      role: user.role 
-    });
-
-    if (!token) {
-      toast.error("You must be logged in to create an event");
-      navigate("/login");
-      return;
-    }
-
-    if (user.role !== "Organizer") {
-      toast.error("Only organizers can create events");
-      navigate("/");
-      return;
-    }
-  }, [navigate]);
-
   const validateForm = () => {
-    if (!formData.title?.trim()) {
-      setError("Event title is required");
+    if (!formData.title.trim()) {
+      setError("Title is required");
       return false;
     }
     if (!formData.date) {
-      setError("Event date is required");
+      setError("Date is required");
       return false;
     }
-    if (new Date(formData.date) < new Date()) {
-      setError("Event date cannot be in the past");
-      return false;
-    }
-    if (!formData.location?.trim()) {
+    if (!formData.location.trim()) {
       setError("Location is required");
       return false;
     }
-    if (!formData.ticketPricing || Number(formData.ticketPricing) < 0) {
-      setError("Please enter a valid ticket price");
+    if (!formData.ticketPricing || formData.ticketPricing <= 0) {
+      setError("Valid ticket price is required");
       return false;
     }
-    if (!formData.totalTickets || Number(formData.totalTickets) < 1) {
-      setError("Please enter a valid number of tickets");
+    if (!formData.totalTickets || formData.totalTickets <= 0) {
+      setError("Valid number of tickets is required");
       return false;
     }
     return true;
-  };
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({
-      ...formData,
-      [name]: value,
-    });
-  };
-
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    if (!ALLOWED_FILE_TYPES.includes(file.type)) {
-      setError("Please upload an image file (JPEG, PNG, or GIF)");
-      return;
-    }
-
-    if (file.size > MAX_FILE_SIZE) {
-      setError("File size should be less than 5MB");
-      return;
-    }
-
-    setImage(file);
-    setError(null);
   };
 
   const handleSubmit = async (e) => {
@@ -136,13 +84,6 @@ function CreateEvent() {
       ticketPricing: Number(formData.ticketPricing),
       totalTickets: Number(formData.totalTickets),
     };
-
-    const token = localStorage.getItem("token");
-    if (!token) {
-      toast.error("You must be logged in to create an event");
-      navigate("/login");
-      return;
-    }
 
     setLoading(true);
 
@@ -167,7 +108,7 @@ function CreateEvent() {
       
       // Navigate after a short delay to allow the user to see the success message
       setTimeout(() => {
-        navigate("/events");
+        navigate("/my-events");
       }, 1500);
     } catch (err) {
       console.error("Error creating event:", {
@@ -183,151 +124,167 @@ function CreateEvent() {
     }
   };
 
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!ALLOWED_FILE_TYPES.includes(file.type)) {
+      setError("Please upload an image file (JPEG, PNG, or GIF)");
+      return;
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      setError("File size should be less than 5MB");
+      return;
+    }
+
+    setImage(file);
+    setError(null);
+  };
+
   return (
-    <Container maxWidth="md">
-      <Box my={4}>
-        <Paper elevation={3} sx={{ p: 4 }}>
-          <Typography variant="h4" gutterBottom align="center">
-            Create New Event
-          </Typography>
+    <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
+      <Box component={Paper} p={4}>
+        <Typography variant="h4" gutterBottom>
+          Create New Event
+        </Typography>
 
-          {error && (
-            <Alert severity="error" sx={{ mb: 3 }}>
-              {error}
-            </Alert>
-          )}
+        {error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {error}
+          </Alert>
+        )}
 
-          <form onSubmit={handleSubmit}>
-            <Box display="flex" flexDirection="column" gap={3}>
-              <TextField
-                label="Event Title"
-                name="title"
-                value={formData.title}
-                onChange={handleChange}
-                required
-                fullWidth
-              />
+        <form onSubmit={handleSubmit}>
+          <Box display="grid" gap={3}>
+            <TextField
+              label="Event Title"
+              name="title"
+              value={formData.title}
+              onChange={handleInputChange}
+              required
+              fullWidth
+            />
 
-              <TextField
-                label="Description"
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                multiline
-                rows={4}
-                fullWidth
-              />
+            <TextField
+              label="Description"
+              name="description"
+              value={formData.description}
+              onChange={handleInputChange}
+              multiline
+              rows={4}
+              fullWidth
+            />
 
-              <TextField
-                label="Event Date & Time"
-                name="date"
-                type="datetime-local"
-                value={formData.date}
-                onChange={handleChange}
-                required
-                fullWidth
-                InputLabelProps={{
-                  shrink: true,
-                }}
-                inputProps={{
-                  min: new Date().toISOString().slice(0, 16)
-                }}
-              />
+            <TextField
+              label="Date and Time"
+              name="date"
+              type="datetime-local"
+              value={formData.date}
+              onChange={handleInputChange}
+              required
+              fullWidth
+              InputLabelProps={{
+                shrink: true,
+              }}
+            />
 
-              <TextField
-                label="Location"
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                required
-                fullWidth
-              />
+            <TextField
+              label="Location"
+              name="location"
+              value={formData.location}
+              onChange={handleInputChange}
+              required
+              fullWidth
+            />
 
-              <TextField
-                select
-                label="Category"
-                name="category"
-                value={formData.category}
-                onChange={handleChange}
-                fullWidth
-              >
-                <MenuItem value="">
-                  <em>Select a category</em>
+            <TextField
+              select
+              label="Category"
+              name="category"
+              value={formData.category}
+              onChange={handleInputChange}
+              fullWidth
+            >
+              {CATEGORIES.map((option) => (
+                <MenuItem key={option} value={option}>
+                  {option}
                 </MenuItem>
-                {CATEGORIES.map((category) => (
-                  <MenuItem key={category} value={category}>
-                    {category}
-                  </MenuItem>
-                ))}
-              </TextField>
+              ))}
+            </TextField>
 
-              <TextField
-                label="Ticket Price"
-                name="ticketPricing"
-                type="number"
-                value={formData.ticketPricing}
-                onChange={handleChange}
-                required
-                fullWidth
-                InputProps={{
-                  startAdornment: <InputAdornment position="start">$</InputAdornment>,
-                  inputProps: { min: 0, step: 0.01 }
-                }}
+            <TextField
+              label="Ticket Price"
+              name="ticketPricing"
+              type="number"
+              value={formData.ticketPricing}
+              onChange={handleInputChange}
+              required
+              fullWidth
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">$</InputAdornment>
+                ),
+              }}
+            />
+
+            <TextField
+              label="Total Tickets"
+              name="totalTickets"
+              type="number"
+              value={formData.totalTickets}
+              onChange={handleInputChange}
+              required
+              fullWidth
+            />
+
+            <Box>
+              <input
+                accept="image/*"
+                style={{ display: 'none' }}
+                id="image-upload"
+                type="file"
+                onChange={handleImageChange}
               />
-
-              <TextField
-                label="Total Available Tickets"
-                name="totalTickets"
-                type="number"
-                value={formData.totalTickets}
-                onChange={handleChange}
-                required
-                fullWidth
-                InputProps={{
-                  inputProps: { min: 1 }
-                }}
-              />
-
-              <Box>
-                <input
-                  accept="image/*"
-                  style={{ display: 'none' }}
-                  id="image-upload"
-                  type="file"
-                  onChange={handleImageChange}
-                />
-                <label htmlFor="image-upload">
-                  <Button variant="outlined" component="span" fullWidth>
-                    Upload Event Image
-                  </Button>
-                </label>
-                {image && (
-                  <Typography variant="caption" display="block" mt={1}>
-                    Selected file: {image.name}
-                  </Typography>
-                )}
-              </Box>
-
-              <Button
-                type="submit"
-                variant="contained"
-                color="primary"
-                size="large"
-                disabled={loading}
-                fullWidth
-              >
-                {loading ? (
-                  <>
-                    <CircularProgress size={24} sx={{ mr: 1 }} />
-                    Creating Event...
-                  </>
-                ) : (
-                  "Create Event"
-                )}
-              </Button>
+              <label htmlFor="image-upload">
+                <Button variant="outlined" component="span" fullWidth>
+                  Upload Event Image
+                </Button>
+              </label>
+              {image && (
+                <Typography variant="caption" display="block" mt={1}>
+                  Selected file: {image.name}
+                </Typography>
+              )}
             </Box>
-          </form>
-        </Paper>
+
+            <Button
+              type="submit"
+              variant="contained"
+              color="primary"
+              size="large"
+              disabled={loading}
+              fullWidth
+            >
+              {loading ? (
+                <>
+                  <CircularProgress size={24} sx={{ mr: 1 }} />
+                  Creating Event...
+                </>
+              ) : (
+                "Create Event"
+              )}
+            </Button>
+          </Box>
+        </form>
       </Box>
     </Container>
   );

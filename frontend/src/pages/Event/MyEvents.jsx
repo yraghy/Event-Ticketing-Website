@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
     Container,
     Grid,
@@ -23,15 +23,16 @@ const MyEvents = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const { user } = useAuth();
+    const navigate = useNavigate();
 
     useEffect(() => {
         fetchMyEvents();
-    }, []);
+    }, [location.search]);
 
     const fetchMyEvents = async () => {
         try {
             setLoading(true);
-            const response = await axios.get('/users/events');
+            const response = await axios.get(`/users/events?t=${Date.now()}`);
             setEvents(response.data);
             setError(null);
         } catch (err) {
@@ -58,6 +59,10 @@ const MyEvents = () => {
             console.error('Error deleting event:', err);
             toast.error(err.response?.data?.message || 'Failed to delete event');
         }
+    };
+
+    const handleEditEvent = (event) => {
+        navigate(`/my-events/edit/${event._id}`, { state: { event } });
     };
 
     const getStatusColor = (status) => {
@@ -153,24 +158,22 @@ const MyEvents = () => {
 
                                 <CardActions>
                                     <Button
-                                        component={Link}
-                                        to={`/events/${event._id}`}
                                         size="small"
+                                        onClick={() => navigate(`/events/${event._id}`)}
                                     >
                                         View
                                     </Button>
                                     <Button
-                                        component={Link}
-                                        to={`/events/edit/${event._id}`}
                                         size="small"
                                         color="primary"
+                                        onClick={() => handleEditEvent(event)}
                                     >
                                         Edit
                                     </Button>
                                     <Button
-                                        onClick={() => handleDeleteEvent(event._id)}
                                         size="small"
                                         color="error"
+                                        onClick={() => handleDeleteEvent(event._id)}
                                     >
                                         Delete
                                     </Button>

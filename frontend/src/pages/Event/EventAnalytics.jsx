@@ -159,7 +159,7 @@ const EventAnalytics = () => {
                                 Total Revenue
                             </Typography>
                             <Typography variant="h3">
-                                ${analytics.reduce((sum, event) => sum + Number(event.totalRevenue || 0), 0).toFixed(2)}
+                                ${analytics.reduce((sum, event) => sum + Number(event.numberOfTickets * event.ticketPrice || 0), 0).toFixed(2)}
                             </Typography>
                         </CardContent>
                     </Card>
