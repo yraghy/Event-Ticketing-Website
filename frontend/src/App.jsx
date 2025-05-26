@@ -49,7 +49,22 @@ function App() {
 
                 {/* Protected Routes - Organizer */}
                 <Route path="/my-events" element={<ProtectedRoute allowedRoles={["Organizer"]}><MyEvents /></ProtectedRoute>} />
-                <Route path="/my-events/new" element={<ProtectedRoute allowedRoles={["Organizer"]}><CreateEvent /></ProtectedRoute>} />
+                <Route
+                    path="/my-events/new"
+                    element={
+                        <ProtectedRoute allowedRoles={["Organizer"]}>
+                            <CreateEvent />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/my-events/edit/:eventId"
+                    element={
+                        <ProtectedRoute allowedRoles={["Organizer"]}>
+                            <EditEvent />
+                        </ProtectedRoute>
+                    }
+                />
                 <Route path="/my-events/analytics" element={<ProtectedRoute allowedRoles={["Organizer"]}><EventAnalytics /></ProtectedRoute>} />
 
                 {/* Protected Routes - Admin */}
