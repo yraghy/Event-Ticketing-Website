@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import axios from "../../config/axios";
 import "../../stylesheets/EventDetails.css";
 import { useAuth } from "../../context/AuthContext";
@@ -27,6 +27,7 @@ const EventDetails = () => {
 
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
 
   useEffect(() => {
@@ -71,7 +72,7 @@ const EventDetails = () => {
   const handlePurchaseClick = () => {
     if (!user) {
       toast.error("Please login to purchase tickets");
-      navigate("/login");
+      navigate("/login", { state: { from: location.pathname } });
       return;
     }
     setIsBookingModalOpen(true);
@@ -80,7 +81,7 @@ const EventDetails = () => {
   const handlePurchaseConfirm = async () => {
     if (!user) {
       toast.error("Please login to purchase tickets");
-      navigate("/login");
+      navigate("/login", { state: { from: location.pathname } });
       return;
     }
 

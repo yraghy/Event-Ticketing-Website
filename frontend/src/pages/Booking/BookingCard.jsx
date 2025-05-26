@@ -6,7 +6,8 @@ import {
     Button,
     Box,
     Chip,
-    Grid
+    Grid,
+    Alert
 } from '@mui/material';
 import { format } from 'date-fns';
 
@@ -34,8 +35,8 @@ const BookingCard = ({ booking, onCancel }) => {
         }
     };
 
-    // Early return if booking data is invalid
-    if (!booking || !booking.event) {
+    // Handle deleted events
+    if (!booking) {
         return (
             <Card variant="outlined" sx={{ mb: 2 }}>
                 <CardContent>
@@ -47,18 +48,47 @@ const BookingCard = ({ booking, onCancel }) => {
         );
     }
 
+    // Check if event is deleted
+    const isEventDeleted = !booking.event || !booking.event.title;
+    if (isEventDeleted) {
+        return (
+            <Card variant="outlined" sx={{ mb: 2 }}>
+                <CardContent>
+                    <Grid container spacing={2}>
+                        <Grid item xs={12}>
+                            <Alert severity="info" sx={{ mb: 2 }}>
+                                Event deleted by organizer
+                            </Alert>
+                            <Box sx={{ mb: 2 }}>
+                                <Typography variant="body2" color="text.secondary">
+                                    🎟️ Tickets Booked: {booking.numberOfTicketsBooked || 0}
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary" sx={{
+                                    fontWeight: 'bold',
+                                    fontSize: '1.1rem',
+                                    mt: 1
+                                }}>
+                                    💰 Total Price: ${parseFloat(booking.totalPrice || 0).toFixed(2)}
+                                </Typography>
+                            </Box>
+                            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+                                <Chip
+                                    label="Cancelled"
+                                    color="error"
+                                    size="small"
+                                />
+                            </Box>
+                        </Grid>
+                    </Grid>
+                </CardContent>
+            </Card>
+        );
+    }
+
     // Ensure numeric values
     const ticketCount = parseInt(booking.numberOfTicketsBooked) || 0;
     const ticketPrice = parseFloat(booking.event.ticketPricing) || 0;
     const bookingTotalPrice = parseFloat(booking.totalPrice) || 0;
-
-    // Debug log
-    console.log('Booking data:', {
-        ticketCount,
-        ticketPrice,
-        totalPrice: bookingTotalPrice,
-        rawBooking: booking
-    });
 
     return (
         <Card variant="outlined" sx={{ mb: 2 }}>
@@ -66,7 +96,7 @@ const BookingCard = ({ booking, onCancel }) => {
                 <Grid container spacing={2}>
                     <Grid item xs={12} md={8}>
                         <Typography variant="h6" gutterBottom>
-                            {booking.event.title || 'Event Title Not Available'}
+                            {booking.event.title}
                         </Typography>
 
                         <Box sx={{ mb: 2 }}>

@@ -49,21 +49,31 @@ const UserBookingsPage = () => {
                 bookingsData = [];
             }
 
-            // Ensure each booking has the required properties and proper data types
+            // Process bookings to handle deleted events and ensure proper data types
             bookingsData = bookingsData.map(booking => {
-                console.log('Processing booking:', booking); // Debug log
+                // If event is deleted, mark booking as cancelled
+                if (!booking.event || !booking.event.title) {
+                    return {
+                        ...booking,
+                        status: 'cancelled',
+                        numberOfTicketsBooked: parseInt(booking.numberOfTicketsBooked) || 0,
+                        totalPrice: parseFloat(booking.totalPrice) || 0
+                    };
+                }
+
                 return {
                     ...booking,
-                    status: booking.status || 'Confirmed',
-                    numberOfTickets: parseInt(booking.numberOfTickets) || 0,
+                    status: booking.status || 'confirmed',
+                    numberOfTicketsBooked: parseInt(booking.numberOfTicketsBooked) || 0,
                     event: {
                         ...booking.event,
-                        ticketPricing: parseFloat(booking.event?.ticketPricing) || 0
-                    }
+                        ticketPricing: parseFloat(booking.event.ticketPricing) || 0
+                    },
+                    totalPrice: parseFloat(booking.totalPrice) || 0
                 };
             });
 
-            console.log('Processed bookings:', bookingsData); // Debug log
+            console.log('Processed bookings:', bookingsData);
             setBookings(bookingsData);
         } catch (err) {
             console.error('Error fetching bookings:', err);
@@ -93,10 +103,9 @@ const UserBookingsPage = () => {
 
         setCancelLoading(true);
         try {
-            // Cancel booking and return tickets in one operation
             await axios.delete(`/bookings/${selectedBooking._id}`, {
                 data: {
-                    eventId: selectedBooking.event._id,
+                    eventId: selectedBooking.event?._id,
                     numberOfTickets: selectedBooking.numberOfTicketsBooked
                 }
             });
