@@ -1,18 +1,15 @@
-import "./App.css";
 import Navbar from "./components/navbar.jsx";
 import { Routes, Route } from "react-router-dom";
 import HomePage from "./pages/HomePage.jsx";
 import Register from "./pages/Auth/register.jsx";
 import Login from "./pages/Auth/login.jsx";
 import Contact from "./components/Contact.jsx";
-import Admin from "./pages/Admin/Admin.jsx";
 import CreateEvent from "./pages/Event/CreateEvent.jsx";
 import EventList from "./pages/Event/EventList.jsx";
 import UserBookingsPage from "./pages/Booking/UserBookingsPage.jsx";
 import { ToastContainer } from 'react-toastify';
 import Profile from "./pages/User/ProfilePage.jsx";
 import UpdateProfileForm from "./pages/User/UpdateProfileForm";
-import UserBooking from "./pages/User/UserBooking.jsx";
 import AdminUsersPage from "./pages/Admin/AdminUsersPage.jsx";
 import UserRoleUpdate from "./pages/Admin/UpdateUserRoleModal.jsx";
 import ConfirmationDialog from "./pages/Admin/ConfirmationDialog.jsx";
