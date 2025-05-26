@@ -1,13 +1,36 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "../../stylesheets/profile.css";
 import { format } from "date-fns";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "react-toastify";
+import axios from "../../config/axios";
 
 function Profile() {
     const navigate = useNavigate();
     const { user, logout } = useAuth();
+    const [activeBookings, setActiveBookings] = useState(0);
+
+    useEffect(() => {
+        const fetchActiveBookings = async () => {
+            try {
+                const response = await axios.get('/users/bookings');
+                const bookings = response.data;
+                // Count only confirmed bookings
+                const confirmedBookings = bookings.filter(booking => 
+                    booking.status?.toLowerCase() === 'confirmed'
+                );
+                setActiveBookings(confirmedBookings.length);
+            } catch (error) {
+                console.error('Error fetching bookings:', error);
+                setActiveBookings(0);
+            }
+        };
+
+        if (user) {
+            fetchActiveBookings();
+        }
+    }, [user]);
 
     const handleLogout = async () => {
         try {
@@ -55,12 +78,8 @@ function Profile() {
                     {/* Example stats, you can fetch and display real stats if needed */}
                     <div className="stats-container">
                         <div className="stat-card">
-                            <div className="stat-value">{user.role === "Organizer" ? "—" : "—"}</div>
-                            <div className="stat-label">{user.role === "Organizer" ? "Events" : "Bookings"}</div>
-                        </div>
-                        <div className="stat-card">
-                            <div className="stat-value">{user.role}</div>
-                            <div className="stat-label">Role</div>
+                            <div className="stat-title">Active Bookings</div>
+                            <div className="stat-value">{activeBookings}</div>
                         </div>
                     </div>
                 </div>
