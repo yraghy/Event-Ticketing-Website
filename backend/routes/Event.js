@@ -1,14 +1,8 @@
 import express from "express";
 const router = express.Router();
-const publicRouter = express.Router();
 import authorizationMiddleware from "../middleware/authorizationMiddleware.js";
 import EventController from "../controllers/EventController.js";
 
-// Public routes (no authentication required)
-publicRouter.get("/approved", EventController.GetAllApprovedEvents);
-publicRouter.get("/:id", EventController.GetEventById);
-
-// Protected routes (require authentication)
 // Create a new event (Event Organizer only)
 router.post(
   "/",
@@ -16,12 +10,21 @@ router.post(
   EventController.CreateEvent
 );
 
+// Get list of all approved events (Public)
+router.get("/approved", EventController.GetAllApprovedEvents);
+
 // Get list of all events (Admin & Organizer only)
 router.get(
   "/all",
   authorizationMiddleware(["Organizer", "System Admin"]),
   EventController.GetAllEvents
 );
+
+// Default route returns only approved events (Public)
+router.get("/", EventController.GetAllApprovedEvents);
+
+// Get details of a single event (Public)
+router.get("/:id", EventController.GetEventById);
 
 // Update an event (Event Organizer or System Admin)
 router.put(
@@ -37,4 +40,4 @@ router.delete(
   EventController.DeleteEvent
 );
 
-export { router as default, publicRouter };
+export default router;

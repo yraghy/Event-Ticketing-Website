@@ -2,10 +2,11 @@ import axios from 'axios';
 
 // Create a public instance for non-authenticated routes
 export const publicAxios = axios.create({
-    baseURL: 'http://localhost:8000/api/v1'
+    baseURL: 'http://localhost:8000/api/v1',
+    withCredentials: true
 });
 
-// Create an authenticated instance for protected routes
+// Create an authenticated instance
 const authAxios = axios.create({
     baseURL: 'http://localhost:8000/api/v1',
     withCredentials: true

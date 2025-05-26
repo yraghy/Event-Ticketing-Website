@@ -1,7 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
-import EventRouter, { publicRouter as EventPublicRouter } from "./routes/Event.js";
+import EventRouter from "./routes/Event.js";
 import bookingRoutes from "./routes/Bookings.js";
 import cookieParser from "cookie-parser";
 import userRoutes from "./routes/users.js";
@@ -36,7 +36,14 @@ app.use(
 
 // Public routes
 app.use("/api/v1/auth", authRouter);
-app.use("/api/v1/events", EventPublicRouter);
+
+// Public event routes
+app.use("/api/v1/events", (req, res, next) => {
+  if (req.method === "GET" && (req.path === "/" || req.path === "/approved" || req.path.match(/^\/[^/]+$/))) {
+    return EventRouter(req, res, next);
+  }
+  next();
+});
 
 // Protected routes
 app.use(authenticationMiddleware);
