@@ -14,7 +14,7 @@ import {
   CardActions,
 } from "@mui/material";
 import { format } from "date-fns";
-import axios from "../../config/axios";
+import { publicAxios } from "../../config/axios";
 import { useNavigate } from "react-router-dom";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 
@@ -35,7 +35,7 @@ const EventList = () => {
   const fetchEvents = async () => {
     try {
       setLoading(true);
-      const response = await axios.get("/events/approved");
+      const response = await publicAxios.get("/events/approved");
       setEvents(response.data);
       setError(null);
     } catch (err) {

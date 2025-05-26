@@ -1,11 +1,18 @@
 import axios from 'axios';
 
-// Set base URL for all axios requests
-axios.defaults.baseURL = 'http://localhost:8000/api/v1';
-axios.defaults.withCredentials = true;
+// Create a public instance for non-authenticated routes
+export const publicAxios = axios.create({
+    baseURL: 'http://localhost:8000/api/v1'
+});
+
+// Create an authenticated instance for protected routes
+const authAxios = axios.create({
+    baseURL: 'http://localhost:8000/api/v1',
+    withCredentials: true
+});
 
 // Add a request interceptor to include the token in all requests
-axios.interceptors.request.use(
+authAxios.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('token');
         if (token) {
@@ -19,16 +26,16 @@ axios.interceptors.request.use(
 );
 
 // Add a response interceptor to handle authentication errors
-axios.interceptors.response.use(
+authAxios.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response?.status === 401) {
             // Clear token and user data on authentication error
             localStorage.removeItem('token');
-            delete axios.defaults.headers.common['Authorization'];
+            delete authAxios.defaults.headers.common['Authorization'];
         }
         return Promise.reject(error);
     }
 );
 
-export default axios; 
+export default authAxios; 
