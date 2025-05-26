@@ -54,7 +54,7 @@ const EventList = () => {
   const fetchEvents = async () => {
     try {
       setLoading(true);
-      const response = await publicAxios.get("/events");
+      const response = await publicAxios.get("/events/approved");
       setEvents(response.data);
       setFilteredEvents(response.data);
       setError(null);

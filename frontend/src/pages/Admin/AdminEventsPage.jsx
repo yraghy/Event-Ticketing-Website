@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from "react";
-import axios from "../../config/axios";
-import { useNavigate } from "react-router-dom";
 import {
   Container,
   Grid,
@@ -13,18 +11,17 @@ import {
   CircularProgress,
   Alert,
   Chip,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   FormControl,
   InputLabel,
   Select,
   MenuItem,
-} from '@mui/material';
-import { format } from 'date-fns';
-import DeleteEvent from "../Event/DeleteEvent";
-import { toast } from 'react-toastify';
+  ButtonGroup,
+} from "@mui/material";
+import { format } from "date-fns";
+import authAxios from "../../config/axios";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { useAuth } from "../../context/AuthContext";
 
 const AdminEventsPage = () => {
   const [events, setEvents] = useState([]);
@@ -34,33 +31,52 @@ const AdminEventsPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
-  const [eventToDelete, setEventToDelete] = useState(null);
   const [approvalLoading, setApprovalLoading] = useState(false);
   const eventsPerPage = 9;
-
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   useEffect(() => {
+    if (!user || user.role !== "System Admin") {
+      setError("Unauthorized: Only System Admins can view this page");
+      setTimeout(() => navigate("/unauthorized"), 2000);
+      return;
+    }
     fetchEvents();
-  }, []);
+  }, [user, navigate]);
 
   const fetchEvents = async () => {
     try {
       setLoading(true);
-      const response = await axios.get("/events/all");
-      setEvents(response.data);
-      setFilteredEvents(response.data);
+      const response = await authAxios.get("/events/all");
+      const eventsWithOrganizer = await Promise.all(
+        response.data.map(async (event) => {
+          if (event.organizer) {
+            try {
+              const organizerResponse = await authAxios.get(`/users/${event.organizer}`);
+              return { ...event, organizer: organizerResponse.data };
+            } catch (err) {
+              console.error("Error fetching organizer:", err);
+              return event;
+            }
+          }
+          return event;
+        })
+      );
+      setEvents(eventsWithOrganizer);
+      setFilteredEvents(eventsWithOrganizer);
       setError(null);
     } catch (err) {
       console.error("Error fetching events:", err);
-      if (err.response?.status === 403) {
-        setError("You don't have permission to access this page.");
-        setTimeout(() => navigate("/unauthorized"), 3000);
-      } else if (err.response?.status === 401) {
+      if (err.response?.status === 401) {
         setError("Please login to access this page");
         setTimeout(() => navigate("/login"), 2000);
+      } else if (err.response?.status === 403) {
+        setError("You don't have permission to access this page");
+        setTimeout(() => navigate("/unauthorized"), 2000);
       } else {
         setError(err.response?.data?.message || "Failed to fetch events");
+        toast.error(err.response?.data?.message || "Failed to fetch events");
       }
     } finally {
       setLoading(false);
@@ -77,11 +93,12 @@ const AdminEventsPage = () => {
 
     // Apply search filter
     if (searchTerm) {
+      const searchLower = searchTerm.toLowerCase();
       filtered = filtered.filter(
-          event =>
-              event.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-              event.location?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-              event.organizer?.name?.toLowerCase().includes(searchTerm.toLowerCase())
+        event =>
+          event.title?.toLowerCase().includes(searchLower) ||
+          event.location?.toLowerCase().includes(searchLower) ||
+          event.organizer?.name?.toLowerCase().includes(searchLower)
       );
     }
 
@@ -89,33 +106,15 @@ const AdminEventsPage = () => {
     setCurrentPage(1);
   }, [searchTerm, statusFilter, events]);
 
-  const handleApproveEvent = async (eventId) => {
+  const handleStatusChange = async (eventId, newStatus) => {
     try {
       setApprovalLoading(true);
-      const response = await axios.put(`/events/${eventId}`, {
-        status: 'approved'
-      });
-      toast.success("Event approved successfully");
-      await fetchEvents(); // Refresh the events list
+      await authAxios.put(`/events/${eventId}`, { status: newStatus });
+      toast.success(`Event ${newStatus} successfully`);
+      fetchEvents(); // Refresh the list
     } catch (err) {
-      console.error("Error approving event:", err);
-      toast.error(err.response?.data?.message || "Failed to approve event");
-    } finally {
-      setApprovalLoading(false);
-    }
-  };
-
-  const handleDeclineEvent = async (eventId) => {
-    try {
-      setApprovalLoading(true);
-      const response = await axios.put(`/events/${eventId}`, {
-        status: 'declined'
-      });
-      toast.success("Event declined successfully");
-      await fetchEvents(); // Refresh the events list
-    } catch (err) {
-      console.error("Error declining event:", err);
-      toast.error(err.response?.data?.message || "Failed to decline event");
+      console.error("Error updating event status:", err);
+      toast.error(err.response?.data?.message || "Failed to update event status");
     } finally {
       setApprovalLoading(false);
     }
@@ -123,14 +122,14 @@ const AdminEventsPage = () => {
 
   const getStatusColor = (status) => {
     switch (status?.toLowerCase()) {
-      case 'approved':
-        return 'success';
-      case 'pending':
-        return 'warning';
-      case 'declined':
-        return 'error';
+      case "approved":
+        return "success";
+      case "pending":
+        return "warning";
+      case "declined":
+        return "error";
       default:
-        return 'default';
+        return "default";
     }
   };
 
@@ -142,145 +141,165 @@ const AdminEventsPage = () => {
 
   if (loading) {
     return (
-        <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
-          <CircularProgress />
-        </Box>
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+        <CircularProgress />
+      </Box>
     );
   }
 
   if (error) {
     return (
-        <Container>
-          <Alert severity="error" sx={{ mt: 4 }}>
-            {error}
-          </Alert>
-        </Container>
+      <Container sx={{ mt: 4 }}>
+        <Alert severity="error">{error}</Alert>
+      </Container>
     );
   }
 
   return (
-      <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-        <Box mb={4}>
-          <Typography variant="h4" gutterBottom>
-            Manage Events
-          </Typography>
-          <Grid container spacing={2} alignItems="center">
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                  fullWidth
-                  label="Search events"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  variant="outlined"
-              />
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <FormControl fullWidth variant="outlined">
-                <InputLabel>Status Filter</InputLabel>
-                <Select
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value)}
-                    label="Status Filter"
-                >
-                  <MenuItem value="all">All Events</MenuItem>
-                  <MenuItem value="pending">Pending</MenuItem>
-                  <MenuItem value="approved">Approved</MenuItem>
-                  <MenuItem value="declined">Declined</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-          </Grid>
-        </Box>
-
-        <Grid container spacing={3}>
-          {currentEvents.map((event) => (
-              <Grid item xs={12} sm={6} md={4} key={event._id}>
-                <Card>
-                  <CardContent>
-                    <Box display="flex" justifyContent="space-between" alignItems="flex-start">
-                      <Typography variant="h6" gutterBottom>
-                        {event.title}
-                      </Typography>
-                      <Chip
-                          label={event.status}
-                          color={getStatusColor(event.status)}
-                          size="small"
-                      />
-                    </Box>
-
-                    <Typography variant="body2" color="text.secondary" gutterBottom>
-                      📅 {format(new Date(event.date), 'PPP')}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" gutterBottom>
-                      📍 {event.location}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" gutterBottom>
-                      👤 {event.organizer?.name || 'Unknown Organizer'}
-                    </Typography>
-
-                    <Box mt={2} display="flex" gap={1} flexWrap="wrap">
-                      {event.status === 'pending' && (
-                          <>
-                            <Button
-                                variant="contained"
-                                color="success"
-                                size="small"
-                                onClick={() => handleApproveEvent(event._id)}
-                                disabled={approvalLoading}
-                            >
-                              Approve
-                            </Button>
-                            <Button
-                                variant="contained"
-                                color="error"
-                                size="small"
-                                onClick={() => handleDeclineEvent(event._id)}
-                                disabled={approvalLoading}
-                            >
-                              Decline
-                            </Button>
-                          </>
-                      )}
-                      <Button
-                          variant="outlined"
-                          size="small"
-                          onClick={() => navigate(`/events/${event._id}`)}
-                      >
-                        View Details
-                      </Button>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-          ))}
-        </Grid>
-
-        {filteredEvents.length > eventsPerPage && (
-            <Box display="flex" justifyContent="center" mt={4}>
-              {[...Array(totalPages)].map((_, index) => (
-                  <Button
-                      key={index + 1}
-                      variant={currentPage === index + 1 ? "contained" : "outlined"}
-                      onClick={() => setCurrentPage(index + 1)}
-                      sx={{ mx: 0.5 }}
-                  >
-                    {index + 1}
-                  </Button>
-              ))}
-            </Box>
-        )}
-
-        {eventToDelete && (
-            <DeleteEvent
-                event={eventToDelete}
-                onClose={() => setEventToDelete(null)}
-                onDeleted={(deletedEventId) => {
-                  setEvents(events.filter(e => e._id !== deletedEventId));
-                  setEventToDelete(null);
-                }}
+    <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
+      <Box mb={4}>
+        <Typography variant="h4" gutterBottom>
+          Manage Events
+        </Typography>
+        <Grid container spacing={2} alignItems="center">
+          <Grid item xs={12} sm={6} md={4}>
+            <TextField
+              fullWidth
+              label="Search events"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              variant="outlined"
+              placeholder="Search by title, location, or organizer"
             />
-        )}
-      </Container>
+          </Grid>
+          <Grid item xs={12} sm={6} md={4}>
+            <FormControl fullWidth variant="outlined">
+              <InputLabel>Status Filter</InputLabel>
+              <Select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                label="Status Filter"
+              >
+                <MenuItem value="all">All Events</MenuItem>
+                <MenuItem value="pending">Pending</MenuItem>
+                <MenuItem value="approved">Approved</MenuItem>
+                <MenuItem value="declined">Declined</MenuItem>
+              </Select>
+            </FormControl>
+          </Grid>
+        </Grid>
+      </Box>
+
+      <Grid container spacing={3}>
+        {currentEvents.map((event) => (
+          <Grid item xs={12} sm={6} md={4} key={event._id}>
+            <Card>
+              <CardContent>
+                <Box display="flex" justifyContent="space-between" alignItems="flex-start">
+                  <Typography variant="h6" gutterBottom>
+                    {event.title}
+                  </Typography>
+                  <Chip
+                    label={event.status}
+                    color={getStatusColor(event.status)}
+                    size="small"
+                  />
+                </Box>
+
+                <Typography variant="body2" color="text.secondary" gutterBottom>
+                  📅 {format(new Date(event.date), "PPP")}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" gutterBottom>
+                  📍 {event.location}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" gutterBottom>
+                  👤 {event.organizer?.name || "Unknown Organizer"}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" gutterBottom>
+                  🎟️ {event.remainingTickets}/{event.totalTickets} tickets available
+                </Typography>
+                <Typography variant="body2" color="text.secondary" gutterBottom>
+                  💰 ${event.ticketPricing}
+                </Typography>
+
+                <Box mt={2} display="flex" gap={1} flexWrap="wrap">
+                  {event.status === "pending" && (
+                    <ButtonGroup size="small">
+                      <Button
+                        variant="contained"
+                        color="success"
+                        onClick={() => handleStatusChange(event._id, "approved")}
+                        disabled={approvalLoading}
+                      >
+                        Approve
+                      </Button>
+                      <Button
+                        variant="contained"
+                        color="error"
+                        onClick={() => handleStatusChange(event._id, "declined")}
+                        disabled={approvalLoading}
+                      >
+                        Decline
+                      </Button>
+                    </ButtonGroup>
+                  )}
+                  {event.status === "approved" && (
+                    <Button
+                      variant="contained"
+                      color="error"
+                      size="small"
+                      onClick={() => handleStatusChange(event._id, "declined")}
+                      disabled={approvalLoading}
+                    >
+                      Cancel
+                    </Button>
+                  )}
+                  {event.status === "declined" && (
+                    <Button
+                      variant="contained"
+                      color="success"
+                      size="small"
+                      onClick={() => handleStatusChange(event._id, "approved")}
+                      disabled={approvalLoading}
+                    >
+                      Approve
+                    </Button>
+                  )}
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    onClick={() => navigate(`/events/${event._id}`)}
+                  >
+                    View Details
+                  </Button>
+                </Box>
+              </CardContent>
+            </Card>
+          </Grid>
+        ))}
+      </Grid>
+
+      {filteredEvents.length > eventsPerPage && (
+        <Box display="flex" justifyContent="center" mt={4}>
+          {[...Array(totalPages)].map((_, index) => (
+            <Button
+              key={index + 1}
+              variant={currentPage === index + 1 ? "contained" : "outlined"}
+              onClick={() => setCurrentPage(index + 1)}
+              sx={{ mx: 0.5 }}
+            >
+              {index + 1}
+            </Button>
+          ))}
+        </Box>
+      )}
+
+      {filteredEvents.length === 0 && (
+        <Alert severity="info" sx={{ mt: 2 }}>
+          No events found matching your criteria.
+        </Alert>
+      )}
+    </Container>
   );
 };
 
