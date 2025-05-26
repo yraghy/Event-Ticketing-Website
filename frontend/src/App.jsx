@@ -26,6 +26,7 @@ import { AuthProvider } from './context/AuthContext';
 import 'react-toastify/dist/ReactToastify.css';
 import EventAnalytics from "./pages/Event/EventAnalytics.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import ForgotPassword from "./pages/Auth/ForgotPassword.jsx";
 
 function App() {
     return (
@@ -36,6 +37,7 @@ function App() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/events" element={<ProtectedRoute requireAuth={false}><EventList /></ProtectedRoute>} />
                 <Route path="/events/:id" element={<ProtectedRoute requireAuth={false}><EventDetails /></ProtectedRoute>} />
