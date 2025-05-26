@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import EventRouter from "./routes/Event.js";
+import AdminEventRouter from "./routes/AdminEvent.js";
 import bookingRoutes from "./routes/Bookings.js";
 import cookieParser from "cookie-parser";
 import userRoutes from "./routes/users.js";
@@ -9,6 +10,7 @@ import authRouter from "./routes/auth.js";
 import cors from "cors";
 import authenticationMiddleware from "./middleware/authenticationMiddleware.js";
 import { v2 as cloudinary } from "cloudinary";
+import EventController from "./controllers/EventController.js";
 
 
 const app = express();
@@ -37,14 +39,15 @@ app.use(
 // Public routes
 app.use("/api/v1/auth", authRouter);
 
-// Public event routes - only specific GET endpoints
-app.get("/api/v1/events", EventRouter);
-app.get("/api/v1/events/approved", EventRouter);
-app.get("/api/v1/events/:id", EventRouter);
+// Public event endpoints
+app.get("/api/v1/events", EventController.GetAllApprovedEvents);
+app.get("/api/v1/events/approved", EventController.GetAllApprovedEvents);
+app.get("/api/v1/events/:id", EventController.GetEventById);
 
-// Protected routes - everything else needs authentication
+// Protected routes
 app.use(authenticationMiddleware);
 app.use("/api/v1/events", EventRouter);
+app.use("/api/v1/admin/events", AdminEventRouter);
 app.use("/api/v1/bookings", bookingRoutes);
 app.use("/api/v1/users", userRoutes);
 
