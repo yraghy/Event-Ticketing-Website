@@ -18,7 +18,7 @@ import {
   ButtonGroup,
 } from "@mui/material";
 import { format } from "date-fns";
-import authAxios from "../../config/axios";
+import axios from "../../config/axios";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useAuth } from "../../context/AuthContext";
@@ -48,12 +48,12 @@ const AdminEventsPage = () => {
   const fetchEvents = async () => {
     try {
       setLoading(true);
-      const response = await authAxios.get("/events/all");
+      const response = await axios.get("/events/all");
       const eventsWithOrganizer = await Promise.all(
         response.data.map(async (event) => {
           if (event.organizer) {
             try {
-              const organizerResponse = await authAxios.get(`/users/${event.organizer}`);
+              const organizerResponse = await axios.get(`/users/${event.organizer}`);
               return { ...event, organizer: organizerResponse.data };
             } catch (err) {
               console.error("Error fetching organizer:", err);
@@ -109,7 +109,7 @@ const AdminEventsPage = () => {
   const handleStatusChange = async (eventId, newStatus) => {
     try {
       setApprovalLoading(true);
-      await authAxios.put(`/events/${eventId}`, { status: newStatus });
+      await axios.put(`/events/${eventId}`, { status: newStatus });
       toast.success(`Event ${newStatus} successfully`);
       fetchEvents(); // Refresh the list
     } catch (err) {
