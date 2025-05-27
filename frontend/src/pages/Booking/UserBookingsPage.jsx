@@ -7,7 +7,12 @@ import {
     Grid,
     CircularProgress,
     Alert,
-    Button
+    Button,
+    FormControl,
+    InputLabel,
+    Select,
+    MenuItem,
+    Paper
 } from '@mui/material';
 import axios from '../../config/axios';
 import { toast } from 'react-toastify';
@@ -17,11 +22,13 @@ import { useAuth } from '../../context/AuthContext';
 
 const UserBookingsPage = () => {
     const [bookings, setBookings] = useState([]);
+    const [filteredBookings, setFilteredBookings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [selectedBooking, setSelectedBooking] = useState(null);
     const [cancelModalOpen, setCancelModalOpen] = useState(false);
     const [cancelLoading, setCancelLoading] = useState(false);
+    const [statusFilter, setStatusFilter] = useState('all');
     const { user } = useAuth();
     const navigate = useNavigate();
 
@@ -32,6 +39,18 @@ const UserBookingsPage = () => {
         }
         fetchBookings();
     }, [user, navigate]);
+
+    useEffect(() => {
+        filterBookings();
+    }, [statusFilter, bookings]);
+
+    const filterBookings = () => {
+        if (statusFilter === 'all') {
+            setFilteredBookings(bookings);
+        } else {
+            setFilteredBookings(bookings.filter(booking => booking.status === statusFilter));
+        }
+    };
 
     const fetchBookings = async () => {
         try {
@@ -55,7 +74,7 @@ const UserBookingsPage = () => {
                 if (!booking.event || !booking.event.title) {
                     return {
                         ...booking,
-                        status: 'cancelled',
+                        status: 'deleted',
                         numberOfTicketsBooked: parseInt(booking.numberOfTicketsBooked) || 0,
                         totalPrice: parseFloat(booking.totalPrice) || 0
                     };
@@ -75,9 +94,11 @@ const UserBookingsPage = () => {
 
             console.log('Processed bookings:', bookingsData);
             setBookings(bookingsData);
+            setFilteredBookings(bookingsData);
         } catch (err) {
             console.error('Error fetching bookings:', err);
             setBookings([]);
+            setFilteredBookings([]);
             if (err.response?.status === 401) {
                 toast.error('Please login to view your bookings');
                 navigate('/login');
@@ -162,16 +183,40 @@ const UserBookingsPage = () => {
                         </Button>
                     </Box>
                 ) : (
-                    <Grid container spacing={3}>
-                        {bookings.map((booking) => (
-                            <Grid item xs={12} key={booking._id}>
-                                <BookingCard
-                                    booking={booking}
-                                    onCancel={() => handleCancelClick(booking)}
-                                />
+                    <>
+                        <Paper sx={{ p: 2, mb: 3 }}>
+                            <FormControl fullWidth variant="outlined">
+                                <InputLabel>Filter by Status</InputLabel>
+                                <Select
+                                    value={statusFilter}
+                                    onChange={(e) => setStatusFilter(e.target.value)}
+                                    label="Filter by Status"
+                                >
+                                    <MenuItem value="all">All Bookings</MenuItem>
+                                    <MenuItem value="confirmed">Confirmed</MenuItem>
+                                    <MenuItem value="cancelled">Cancelled</MenuItem>
+                                    <MenuItem value="deleted">Deleted Events</MenuItem>
+                                </Select>
+                            </FormControl>
+                        </Paper>
+
+                        {filteredBookings.length === 0 ? (
+                            <Alert severity="info" sx={{ mb: 3 }}>
+                                No bookings found with the selected filter.
+                            </Alert>
+                        ) : (
+                            <Grid container spacing={3}>
+                                {filteredBookings.map((booking) => (
+                                    <Grid item xs={12} key={booking._id}>
+                                        <BookingCard
+                                            booking={booking}
+                                            onCancel={() => handleCancelClick(booking)}
+                                        />
+                                    </Grid>
+                                ))}
                             </Grid>
-                        ))}
-                    </Grid>
+                        )}
+                    </>
                 )}
             </Box>
 

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import "../../stylesheets/login.css";
 import { toast } from "react-toastify";
 import { useAuth } from "../../context/AuthContext";
@@ -62,9 +62,25 @@ function Login() {
             required
           />
         </div>
+        <Link 
+          to="/forgot-password" 
+          style={{ 
+            textDecoration: 'underline', 
+            color: '#ffd700', 
+            textAlign: 'center', 
+            display: 'block', 
+            marginBottom: '15px',
+            fontWeight: '500'
+          }}
+        >
+          Forgot Password?
+        </Link>
         <button type="submit" className="submit" disabled={isSubmitting}>
           {isSubmitting ? "Signing in..." : "Sign in"}
         </button>
+        <p className="signup-link">
+          Don't have an account? <Link to="/register">Sign up</Link>
+        </p>
       </form>
     </div>
   );

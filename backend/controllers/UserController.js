@@ -365,7 +365,7 @@ const userController = {
   // Get analytics for current user's events (for Event Organizer)
   getCurrentUserEventAnalytics: async (req, res) => {
     try {
-      const userId = req.user.userId; // Get the user ID from the request object
+      const userId = req.user.userId;
 
       // Fetch all events organized by the current user
       const events = await Event.find({ organizer: userId });
@@ -373,14 +373,14 @@ const userController = {
       // Generate analytics for each event
       const analytics = await Promise.all(
         events.map(async (event) => {
+          // Count total bookings
           const bookingsCount = await Booking.countDocuments({
             event: event._id,
           });
 
-          const totalRevenue = await Booking.aggregate([
-            { $match: { event: event._id } },
-            { $group: { _id: null, total: { $sum: "$amountPaid" } } },
-          ]);
+          // Calculate revenue based on ticket price and tickets sold
+          const soldTickets = event.totalTickets - event.remainingTickets;
+          const totalRevenue = soldTickets * event.ticketPricing;
 
           return {
             eventId: event._id,
@@ -393,7 +393,7 @@ const userController = {
             totalTickets: event.totalTickets,
             remainingTickets: event.remainingTickets,
             bookingsCount,
-            totalRevenue: totalRevenue.length > 0 ? totalRevenue[0].total : 0,
+            totalRevenue,
           };
         })
       );

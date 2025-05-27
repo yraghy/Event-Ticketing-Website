@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import EventRouter from "./routes/Event.js";
+import AdminEventRouter from "./routes/AdminEvent.js";
 import bookingRoutes from "./routes/Bookings.js";
 import cookieParser from "cookie-parser";
 import userRoutes from "./routes/users.js";
@@ -9,6 +10,7 @@ import authRouter from "./routes/auth.js";
 import cors from "cors";
 import authenticationMiddleware from "./middleware/authenticationMiddleware.js";
 import { v2 as cloudinary } from "cloudinary";
+import EventController from "./controllers/EventController.js";
 
 
 const app = express();
@@ -37,17 +39,15 @@ app.use(
 // Public routes
 app.use("/api/v1/auth", authRouter);
 
-// Public event routes
-app.use("/api/v1/events", (req, res, next) => {
-  if (req.method === "GET" && (req.path === "/" || req.path === "/approved" || req.path.match(/^\/[^/]+$/))) {
-    return EventRouter(req, res, next);
-  }
-  next();
-});
+// Public event endpoints
+app.get("/api/v1/events", EventController.GetAllApprovedEvents);
+app.get("/api/v1/events/approved", EventController.GetAllApprovedEvents);
+app.get("/api/v1/events/:id", EventController.GetEventById);
 
 // Protected routes
 app.use(authenticationMiddleware);
 app.use("/api/v1/events", EventRouter);
+app.use("/api/v1/admin/events", AdminEventRouter);
 app.use("/api/v1/bookings", bookingRoutes);
 app.use("/api/v1/users", userRoutes);
 

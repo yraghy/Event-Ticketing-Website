@@ -159,7 +159,11 @@ const EventAnalytics = () => {
                                 Total Revenue
                             </Typography>
                             <Typography variant="h3">
-                                ${analytics.reduce((sum, event) => sum + Number(event.numberOfTickets * event.ticketPrice || 0), 0).toFixed(2)}
+                                ${analytics.reduce((sum, event) => {
+                                    const soldTickets = Number(event.totalTickets || 0) - Number(event.remainingTickets || 0);
+                                    const eventRevenue = soldTickets * Number(event.ticketPricing || 0);
+                                    return sum + eventRevenue;
+                                }, 0).toFixed(2)}
                             </Typography>
                         </CardContent>
                     </Card>
@@ -215,7 +219,10 @@ const EventAnalytics = () => {
                                     📍 {event.location || 'No location'}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    💰 Revenue: ${Number(event.totalRevenue || 0).toFixed(2)}
+                                    💰 Revenue: ${(() => {
+                                        const soldTickets = Number(event.totalTickets || 0) - Number(event.remainingTickets || 0);
+                                        return (soldTickets * Number(event.ticketPricing || 0)).toFixed(2);
+                                    })()}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
                                     🎟️ Bookings: {Number(event.bookingsCount || 0)}

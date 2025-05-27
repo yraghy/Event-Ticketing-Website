@@ -57,6 +57,18 @@ const EventController = {
   },
   GetAllEvents: async (req, res) => {
     try {
+      // Verify user role
+      if (!req.user || !['System Admin', 'Organizer'].includes(req.user.role)) {
+        return res.status(403).json({ message: "Unauthorized: Only admins and organizers can view all events" });
+      }
+
+      // For organizers, only show their events
+      if (req.user.role === 'Organizer') {
+        const events = await EventModel.find({ organizer: req.user.userId });
+        return res.status(200).json(events);
+      }
+
+      // For admins, show all events
       const events = await EventModel.find({});
       res.status(200).json(events);
     } catch (error) {

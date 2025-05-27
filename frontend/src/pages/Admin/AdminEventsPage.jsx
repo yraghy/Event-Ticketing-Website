@@ -48,7 +48,7 @@ const AdminEventsPage = () => {
   const fetchEvents = async () => {
     try {
       setLoading(true);
-      const response = await authAxios.get("/events/all");
+      const response = await authAxios.get("/admin/events");
       const eventsWithOrganizer = await Promise.all(
         response.data.map(async (event) => {
           if (event.organizer) {
@@ -109,7 +109,7 @@ const AdminEventsPage = () => {
   const handleStatusChange = async (eventId, newStatus) => {
     try {
       setApprovalLoading(true);
-      await authAxios.put(`/events/${eventId}`, { status: newStatus });
+      await authAxios.put(`/admin/events/${eventId}/status`, { status: newStatus });
       toast.success(`Event ${newStatus} successfully`);
       fetchEvents(); // Refresh the list
     } catch (err) {

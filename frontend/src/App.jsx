@@ -1,18 +1,15 @@
-import "./App.css";
 import Navbar from "./components/navbar.jsx";
 import { Routes, Route } from "react-router-dom";
 import HomePage from "./pages/HomePage.jsx";
 import Register from "./pages/Auth/register.jsx";
 import Login from "./pages/Auth/login.jsx";
 import Contact from "./components/Contact.jsx";
-import Admin from "./pages/Admin/Admin.jsx";
 import CreateEvent from "./pages/Event/CreateEvent.jsx";
 import EventList from "./pages/Event/EventList.jsx";
 import UserBookingsPage from "./pages/Booking/UserBookingsPage.jsx";
 import { ToastContainer } from 'react-toastify';
 import Profile from "./pages/User/ProfilePage.jsx";
 import UpdateProfileForm from "./pages/User/UpdateProfileForm";
-import UserBooking from "./pages/User/UserBooking.jsx";
 import AdminUsersPage from "./pages/Admin/AdminUsersPage.jsx";
 import UserRoleUpdate from "./pages/Admin/UpdateUserRoleModal.jsx";
 import ConfirmationDialog from "./pages/Admin/ConfirmationDialog.jsx";
@@ -26,6 +23,7 @@ import { AuthProvider } from './context/AuthContext';
 import 'react-toastify/dist/ReactToastify.css';
 import EventAnalytics from "./pages/Event/EventAnalytics.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import ForgotPassword from "./pages/Auth/ForgotPassword.jsx";
 
 function App() {
     return (
@@ -36,6 +34,7 @@ function App() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/events" element={<ProtectedRoute requireAuth={false}><EventList /></ProtectedRoute>} />
                 <Route path="/events/:id" element={<ProtectedRoute requireAuth={false}><EventDetails /></ProtectedRoute>} />
