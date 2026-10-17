@@ -4,6 +4,7 @@ import axios from "../../config/axios";
 import "../../stylesheets/EventDetails.css";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "react-toastify";
+import EventImage from "../../components/EventImage.jsx";
 import {
   Dialog,
   DialogTitle,
@@ -35,15 +36,7 @@ const EventDetails = () => {
     try {
       const response = await axios.get(`/events/${id}?t=${Date.now()}`);
       setEvent(response.data);
-
-      if (response.data.organizer) {
-        try {
-          const orgResponse = await axios.get(`/users/${response.data.organizer}`);
-          setOrganizerDetails(orgResponse.data);
-        } catch (orgErr) {
-          console.error("Error fetching organizer details:", orgErr);
-        }
-      }
+      setOrganizerDetails(response.data.organizer || null);
 
       setError(null);
     } catch (err) {
@@ -226,10 +219,12 @@ const EventDetails = () => {
   return (
     <>
       <div className="event-details-container">
-        <div
-          className="event-hero"
-          style={event.image ? { backgroundImage: `url(${event.image})` } : {}}
-        >
+        <div className="event-hero">
+          <EventImage
+            event={event}
+            className="absolute inset-0 h-full w-full"
+            titleClassName="hidden"
+          />
           <div className="event-hero-overlay">
             <div className="event-hero-content">
               <h1 className="eventDetails-title">{event.title}</h1>

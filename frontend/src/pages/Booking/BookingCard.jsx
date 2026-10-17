@@ -26,6 +26,7 @@ const BookingCard = ({ booking, onCancel }) => {
         switch (status?.toLowerCase()) {
             case 'confirmed':
                 return 'success';
+            case 'canceled':
             case 'cancelled':
                 return 'error';
             case 'pending':
@@ -128,7 +129,7 @@ const BookingCard = ({ booking, onCancel }) => {
                     </Grid>
 
                     <Grid item xs={12} md={4} sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-                        {booking.status?.toLowerCase() === 'confirmed' && (
+                        {booking.status?.toLowerCase() === 'confirmed' && new Date(booking.event.date) > new Date() && (
                             <Button
                                 variant="outlined"
                                 color="error"

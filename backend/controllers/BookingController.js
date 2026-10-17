@@ -14,7 +14,7 @@ const BookingController = {
       const userId = req.user.userId; // Assuming user ID is available from auth middleware
 
       // Validate number of tickets
-      if (numberOfTickets < 1) {
+      if (!Number.isInteger(numberOfTickets) || numberOfTickets < 1) {
         await session.abortTransaction();
         session.endSession();
         return res.status(400).json({ message: 'Number of tickets must be at least 1' });
@@ -26,6 +26,13 @@ const BookingController = {
         await session.abortTransaction();
         session.endSession();
         return res.status(404).json({ message: 'Event not found' });
+      }
+
+      // Only approved, upcoming events are on sale
+      if (event.status !== 'approved' || event.date < new Date()) {
+        await session.abortTransaction();
+        session.endSession();
+        return res.status(400).json({ message: 'This event is not open for booking' });
       }
 
       // Check if enough tickets are available
@@ -133,14 +140,24 @@ const BookingController = {
         return res.status(400).json({ message: 'Booking is already canceled' });
       }
 
+      const event = await Event.findById(booking.event).session(session);
+
+      // Bookings for events that already took place can't be cancelled
+      if (event && event.date < new Date()) {
+        await session.abortTransaction();
+        session.endSession();
+        return res.status(400).json({ message: 'Bookings for past events cannot be canceled' });
+      }
+
       // Update booking status
       booking.status = 'canceled';
       await booking.save({ session });
 
-      // Return tickets to event
-      const event = await Event.findById(booking.event).session(session);
-      event.remainingTickets += booking.numberOfTicketsBooked;
-      await event.save({ session });
+      // Return tickets to event (if the organizer hasn't deleted it)
+      if (event) {
+        event.remainingTickets += booking.numberOfTicketsBooked;
+        await event.save({ session });
+      }
 
       await session.commitTransaction();
       session.endSession();

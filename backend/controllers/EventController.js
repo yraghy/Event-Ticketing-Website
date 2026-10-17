@@ -11,6 +11,7 @@ const EventController = {
         ticketPricing,
         totalTickets,
         category,
+        image,
       } = req.body;
 
       // Get the organizer ID from the authenticated user
@@ -36,6 +37,7 @@ const EventController = {
         totalTickets,
         remainingTickets: totalTickets, // Initially, remaining tickets equals total tickets
         category,
+        image: image || null,
         status: 'pending' // New events start with pending status
       });
 
@@ -79,7 +81,8 @@ const EventController = {
   GetEventById: async (req, res) => {
     try {
       const { id } = req.params;
-      const event = await EventModel.findById(id);
+      // Organizer name is public; user lookups by id are admin-only.
+      const event = await EventModel.findById(id).populate("organizer", "name");
       if (!event) {
         return res.status(404).json({ message: "Event not found" });
       }
@@ -91,36 +94,42 @@ const EventController = {
   UpdateEvent: async (req, res) => {
     try {
       const { id } = req.params;
-      console.log('Updating event:', id);
-      console.log('Update data received:', req.body);
-
       const event = await EventModel.findById(id);
-      
       if (!event) {
-        console.log('Event not found:', id);
         return res.status(404).json({ message: "Event not found" });
       }
 
-      console.log('Current event state:', {
-        totalTickets: event.totalTickets,
-        remainingTickets: event.remainingTickets
+      const isAdmin = req.user.role === "System Admin";
+      if (!isAdmin && String(event.organizer) !== String(req.user.userId)) {
+        return res.status(403).json({ message: "You can only edit your own events" });
+      }
+
+      // Admins moderate (status only); organizers edit content but can't approve themselves.
+      const allowed = isAdmin
+        ? ["status"]
+        : ["title", "description", "date", "location", "category", "ticketPricing", "totalTickets", "image"];
+      const updates = {};
+      for (const field of allowed) {
+        if (req.body[field] !== undefined) updates[field] = req.body[field];
+      }
+
+      // Keep sold tickets sold: remaining moves by the same amount as the total.
+      if (updates.totalTickets !== undefined) {
+        const newTotal = Number(updates.totalTickets);
+        const sold = event.totalTickets - event.remainingTickets;
+        if (!Number.isFinite(newTotal) || newTotal < sold) {
+          return res.status(400).json({
+            message: `Total tickets can't be lower than the ${sold} already sold`,
+          });
+        }
+        updates.totalTickets = newTotal;
+        updates.remainingTickets = newTotal - sold;
+      }
+
+      const updatedEvent = await EventModel.findByIdAndUpdate(id, updates, {
+        new: true,
+        runValidators: true,
       });
-
-      // If total tickets is being updated, set remaining tickets to the new total
-      const updateData = {
-        ...req.body,
-        remainingTickets: req.body.totalTickets || event.totalTickets
-      };
-
-      console.log('Final update data:', updateData);
-
-      const updatedEvent = await EventModel.findByIdAndUpdate(
-        id, 
-        updateData,
-        { new: true }
-      );
-
-      console.log('Updated event:', updatedEvent);
       res.status(200).json(updatedEvent);
     } catch (error) {
       console.error("Error updating event:", error);
@@ -130,10 +139,14 @@ const EventController = {
   DeleteEvent: async (req, res) => {
     try {
       const { id } = req.params;
-      const deletedEvent = await EventModel.findByIdAndDelete(id);
-      if (!deletedEvent) {
+      const event = await EventModel.findById(id);
+      if (!event) {
         return res.status(404).json({ message: "Event not found" });
       }
+      if (req.user.role !== "System Admin" && String(event.organizer) !== String(req.user.userId)) {
+        return res.status(403).json({ message: "You can only delete your own events" });
+      }
+      await event.deleteOne();
       res.status(200).json({ message: "Event deleted successfully" });
     } catch (error) {
       res.status(500).json({ message: "Error deleting event", error });

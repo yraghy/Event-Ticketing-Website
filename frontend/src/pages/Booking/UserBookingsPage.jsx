@@ -194,7 +194,7 @@ const UserBookingsPage = () => {
                                 >
                                     <MenuItem value="all">All Bookings</MenuItem>
                                     <MenuItem value="confirmed">Confirmed</MenuItem>
-                                    <MenuItem value="cancelled">Cancelled</MenuItem>
+                                    <MenuItem value="canceled">Cancelled</MenuItem>
                                     <MenuItem value="deleted">Deleted Events</MenuItem>
                                 </Select>
                             </FormControl>

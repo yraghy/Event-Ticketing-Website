@@ -130,7 +130,7 @@ const UpdateProfileForm = () => {
             <div className="profile-card">
                 <div className="profile-header">
                     <img
-                        src={formData.profilePicture || "https://via.placeholder.com/150"}
+                        src={formData.profilePicture || "/default-avatar.svg"}
                         alt="Profile"
                         className="profile-picture"
                     />
