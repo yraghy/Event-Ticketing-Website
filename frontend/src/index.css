@@ -1,4 +1,25 @@
 @import "tailwindcss";
-button {
-  background-color: #f59e0b;
+
+/* "Marquee" theme tokens — usable as Tailwind utilities, e.g. bg-ink, text-amber, font-display */
+@theme {
+  --color-ink: #0e0e10;
+  --color-surface: #24222a;
+  --color-line: #2a2a30;
+  --color-line-strong: #4a4a52;
+  --color-cream: #f4f1ea;
+  --color-cream-dim: #c9c5bc;
+  --color-muted: #a7a39a;
+  --color-subtle: #8f8b83;
+  --color-amber: #ffb020;
+
+  --font-display: "Anton", "Impact", sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* Kept in the base layer so Tailwind utilities on a button can override it */
+@layer base {
+  button {
+    background-color: #f59e0b;
+  }
 }

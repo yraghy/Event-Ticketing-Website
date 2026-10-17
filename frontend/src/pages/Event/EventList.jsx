@@ -20,7 +20,7 @@ import {
 } from "@mui/material";
 import { format } from "date-fns";
 import { publicAxios } from "../../config/axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 
 // Default placeholder image
@@ -42,7 +42,11 @@ const EventList = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [searchParams] = useSearchParams();
+  const initialCategory = searchParams.get("category");
+  const [categoryFilter, setCategoryFilter] = useState(
+    CATEGORIES.includes(initialCategory) ? initialCategory : "all"
+  );
   const [currentPage, setCurrentPage] = useState(1);
   const eventsPerPage = 9;
   const navigate = useNavigate();
