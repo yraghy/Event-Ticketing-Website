@@ -11,6 +11,7 @@ import {
     TextField,
     Snackbar
 } from '@mui/material';
+import Icon from "../../components/Icon.jsx";
 
 const BookingShareOptions = ({ booking }) => {
     const [shareDialogOpen, setShareDialogOpen] = useState(false);
@@ -52,8 +53,8 @@ const BookingShareOptions = ({ booking }) => {
     return (
         <>
             <Tooltip title="Share Booking">
-                <IconButton onClick={handleShare} color="primary">
-                    📤
+                <IconButton onClick={handleShare} color="primary" aria-label="Share booking">
+                    <Icon name="share" />
                 </IconButton>
             </Tooltip>
 
@@ -74,18 +75,18 @@ const BookingShareOptions = ({ booking }) => {
                     </Box>
                     <Box sx={{ mt: 3, display: 'flex', justifyContent: 'center', gap: 2 }}>
                         <Tooltip title="Copy to Clipboard">
-                            <IconButton onClick={handleCopyLink} color="primary">
-                                📋
+                            <IconButton onClick={handleCopyLink} color="primary" aria-label="Copy to clipboard">
+                                <Icon name="copy" />
                             </IconButton>
                         </Tooltip>
                         <Tooltip title="Share via Email">
-                            <IconButton onClick={handleEmailShare} color="primary">
-                                ✉️
+                            <IconButton onClick={handleEmailShare} color="primary" aria-label="Share via email">
+                                <Icon name="mail" />
                             </IconButton>
                         </Tooltip>
                         <Tooltip title="Share via WhatsApp">
-                            <IconButton onClick={handleWhatsAppShare} color="primary">
-                                💬
+                            <IconButton onClick={handleWhatsAppShare} color="primary" aria-label="Share via WhatsApp">
+                                <Icon name="chat" />
                             </IconButton>
                         </Tooltip>
                     </Box>

@@ -22,6 +22,7 @@ import authAxios from "../../config/axios";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useAuth } from "../../context/AuthContext";
+import Icon from "../../components/Icon.jsx";
 
 const AdminEventsPage = () => {
   const [events, setEvents] = useState([]);
@@ -207,19 +208,19 @@ const AdminEventsPage = () => {
                 </Box>
 
                 <Typography variant="body2" color="text.secondary" gutterBottom>
-                  📅 {format(new Date(event.date), "PPP")}
+                  <Icon name="calendar" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />{format(new Date(event.date), "PPP")}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" gutterBottom>
-                  📍 {event.location}
+                  <Icon name="pin" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />{event.location}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" gutterBottom>
-                  👤 {event.organizer?.name || "Unknown Organizer"}
+                  <Icon name="user" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />{event.organizer?.name || "Unknown Organizer"}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" gutterBottom>
-                  🎟️ {event.remainingTickets}/{event.totalTickets} tickets available
+                  <Icon name="ticket" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />{event.remainingTickets}/{event.totalTickets} tickets available
                 </Typography>
                 <Typography variant="body2" color="text.secondary" gutterBottom>
-                  💰 ${event.ticketPricing}
+                  <Icon name="tag" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />${event.ticketPricing}
                 </Typography>
 
                 <Box mt={2} display="flex" gap={1} flexWrap="wrap">

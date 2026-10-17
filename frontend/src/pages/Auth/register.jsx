@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import "../../stylesheets/register.css"; // Fixed path assuming "styles" is your folder name
+import "../../stylesheets/login.css";
 import axios from "axios";
 
 function Register() {

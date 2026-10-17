@@ -1,103 +1,112 @@
+/* Contact page. Scoped to .contact (it used to style every <form> on the site). */
 .contact {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
-  background-color: var(--surface-2);
-}
-
-form label {
-  font-size: 1.2rem;
+  min-height: calc(100vh - 73px);
+  padding: 3rem 1rem;
+  background-color: var(--bg);
   color: var(--fg);
-  font-weight: bold;
-  margin-top: 15px;
 }
 
-form {
-  max-width: 600px;
+.contact form {
   width: 100%;
-  padding: 2rem;
+  max-width: 560px;
+  padding: 2.5rem;
   background-color: var(--surface);
-  border-radius: 8px;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
-    0 4px 6px -2px rgba(0, 0, 0, 0.05);
   border: 1px solid var(--line);
-  margin: 25px;
-  transition: box-shadow 0.3s ease;
+  border-radius: 24px;
+  box-shadow: var(--elev-card);
 }
 
-form:hover {
-  box-shadow: 0 0 0 5px rgba(234, 179, 8, 0.1),
-    0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+.contact h2 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: 2.75rem;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
-form h2 {
-  font-size: 2rem;
-  margin-bottom: 1rem;
-  color: var(--fg);
-  text-align: center;
+.contact .contact-intro {
+  margin: 0 0 1.75rem;
+  color: var(--muted);
 }
 
-form .input-box {
-  margin-top: 20px;
+.contact .input-box {
+  margin-top: 1.125rem;
 }
 
-.input-box .field {
+.contact label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fg-dim);
+}
+
+.contact .field {
   width: 100%;
-  height: 50px;
-  background: transparent;
-  border: 2px solid var(--line);
-  outline: none;
-  border-radius: 6px;
-  padding: 15px;
-  font-size: 16px;
+  box-sizing: border-box;
+  min-height: 50px;
+  padding: 0 1rem;
+  font: inherit;
   color: var(--fg);
-  margin-top: 8px;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.input-box .field:focus {
-  border-color: #eab308;
-  box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.1);
+.contact .field::placeholder {
+  color: var(--subtle);
 }
 
-.input-box .field.mess {
-  height: 120px;
+.contact .field.mess {
+  min-height: 140px;
+  padding: 0.875rem 1rem;
   resize: vertical;
-  border: 2px solid var(--line);
-  border-radius: 6px;
-  padding: 10px;
-  font-size: 16px;
-  color: var(--fg);
-  outline: none;
-  background: var(--surface-2);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.input-box .field.mess:focus {
-  border-color: #eab308;
-  box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.1);
+.contact .field:focus {
+  border-color: var(--accent);
+  box-shadow: var(--ring);
 }
 
-form button {
+.contact .submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  height: 55px;
-  background: #eab308;
+  min-height: 52px;
+  margin-top: 1.75rem;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent-fg);
+  background: var(--accent);
   border: none;
-  outline: none;
-  border-radius: 6px;
-  color: #fff;
-  font-size: 18px;
+  border-radius: 999px;
+  box-shadow: 0 8px 22px rgba(255, 176, 32, 0.3);
   cursor: pointer;
-  margin-top: 20px;
-  transition: background-color 0.3s ease;
+  transition: filter 0.15s ease, transform 0.15s ease;
 }
 
-form button:hover {
-  background: #ca8a04;
+.contact .submit:hover {
+  filter: brightness(0.95);
+  transform: translateY(-1px);
 }
 
-form button:disabled {
-  background-color: #9ca3af;
+.contact .submit:disabled {
+  color: var(--subtle);
+  background: var(--surface-2);
+  box-shadow: none;
   cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .contact form {
+    padding: 1.75rem 1.25rem;
+  }
 }

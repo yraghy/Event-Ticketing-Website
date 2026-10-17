@@ -17,6 +17,7 @@ import { format } from 'date-fns';
 import axios from '../../config/axios';
 import { toast } from 'react-toastify';
 import { useAuth } from '../../context/AuthContext';
+import Icon from "../../components/Icon.jsx";
 
 const MyEvents = () => {
     const [events, setEvents] = useState([]);
@@ -135,16 +136,16 @@ const MyEvents = () => {
 
                                     <Box sx={{ mb: 2 }}>
                                         <Typography variant="body2" color="text.secondary">
-                                            📅 {format(new Date(event.date), 'PPP')}
+                                            <Icon name="calendar" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />{format(new Date(event.date), 'PPP')}
                                         </Typography>
                                         <Typography variant="body2" color="text.secondary">
-                                            📍 {event.location}
+                                            <Icon name="pin" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />{event.location}
                                         </Typography>
                                         <Typography variant="body2" color="text.secondary">
-                                            💰 ${event.ticketPricing}
+                                            <Icon name="tag" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />${event.ticketPricing}
                                         </Typography>
                                         <Typography variant="body2" color="text.secondary">
-                                            🎟️ {event.remainingTickets} tickets available
+                                            <Icon name="ticket" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />{event.remainingTickets} tickets available
                                         </Typography>
                                     </Box>
 

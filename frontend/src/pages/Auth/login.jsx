@@ -62,18 +62,8 @@ function Login() {
             required
           />
         </div>
-        <Link 
-          to="/forgot-password" 
-          style={{ 
-            textDecoration: 'underline', 
-            color: '#ffd700', 
-            textAlign: 'center', 
-            display: 'block', 
-            marginBottom: '15px',
-            fontWeight: '500'
-          }}
-        >
-          Forgot Password?
+        <Link to="/forgot-password" className="forgot-link">
+          Forgot password?
         </Link>
         <button type="submit" className="submit" disabled={isSubmitting}>
           {isSubmitting ? "Signing in..." : "Sign in"}

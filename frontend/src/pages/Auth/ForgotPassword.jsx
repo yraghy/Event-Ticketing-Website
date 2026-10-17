@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import axios from '../../config/axios';
 import { toast } from 'react-toastify';
 import '../../stylesheets/login.css';
@@ -106,12 +106,7 @@ const ForgotPassword = () => {
                 )}
 
                 <p className="signup-link">
-                    <span 
-                        onClick={() => navigate('/login')} 
-                        style={{ cursor: 'pointer', color: '#1a73e8' }}
-                    >
-                        Back to Login
-                    </span>
+                    <Link to="/login">Back to sign in</Link>
                 </p>
             </form>
         </div>

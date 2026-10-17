@@ -8,6 +8,7 @@ const UnauthorizedPage = () => {
       <div className="unauthorized-content">
         <div className="unauthorized-icon">
           <svg
+            aria-hidden="true"
             xmlns="http://www.w3.org/2000/svg"
             width="80"
             height="80"
@@ -23,18 +24,18 @@ const UnauthorizedPage = () => {
             <circle cx="12" cy="16" r="1"></circle>
           </svg>
         </div>
-        <h1>Access Denied</h1>
-        <p className="error-code">403</p>
+        <p className="error-code">ERROR 403</p>
+        <h1>Access denied</h1>
         <p className="error-message">
           You don't have permission to access this page. This area is
           restricted.
         </p>
         <div className="action-links">
           <Link to="/" className="primary-button">
-            Return to Home
+            Back to home
           </Link>
           <Link to="/login" className="secondary-button">
-            Log In
+            Sign in
           </Link>
         </div>
       </div>

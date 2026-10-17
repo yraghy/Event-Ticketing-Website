@@ -1,26 +1,30 @@
+/* 403 page. Scoped to .unauthorized-container. */
 .unauthorized-container {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 80vh;
-  padding: 2rem;
-  background-color: var(--surface-2);
+  min-height: calc(100vh - 73px);
+  padding: 3rem 1rem;
+  background-color: var(--bg);
+  color: var(--fg);
 }
 
-.unauthorized-content {
-  max-width: 500px;
-  background: var(--surface);
-  border-radius: 8px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  padding: 3rem 2rem;
+.unauthorized-container .unauthorized-content {
+  width: 100%;
+  max-width: 480px;
+  padding: 3rem 2.25rem;
   text-align: center;
-  animation: fadeIn 0.5s ease-in-out;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: var(--elev-card);
+  animation: unauthorizedIn 0.3s ease-out;
 }
 
-@keyframes fadeIn {
+@keyframes unauthorizedIn {
   from {
     opacity: 0;
-    transform: translateY(-20px);
+    transform: translateY(-10px);
   }
   to {
     opacity: 1;
@@ -28,76 +32,87 @@
   }
 }
 
-.unauthorized-icon {
-  color: #e74c3c;
-  margin-bottom: 1.5rem;
+.unauthorized-container .unauthorized-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 1.25rem;
+  border-radius: 50%;
+  color: var(--danger);
+  background: var(--danger-bg);
 }
 
-.unauthorized-content h1 {
-  color: var(--fg);
-  margin: 0 0 0.5rem;
-  font-size: 2rem;
-  font-weight: 600;
+.unauthorized-container .unauthorized-icon svg {
+  width: 48px;
+  height: 48px;
 }
 
-.error-code {
-  font-size: 5rem;
-  font-weight: 700;
-  margin: 0.5rem 0;
-  color: #e74c3c;
+.unauthorized-container .error-code {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.16em;
+  color: var(--danger);
+}
+
+.unauthorized-container h1 {
+  margin: 0.25rem 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 400;
   line-height: 1;
-  opacity: 0.2;
+  text-transform: uppercase;
 }
 
-.error-message {
+.unauthorized-container .error-message {
+  margin: 0 0 2rem;
+  font-size: 1.05rem;
+  line-height: 1.55;
   color: var(--muted);
-  margin-bottom: 2rem;
-  font-size: 1.1rem;
-  line-height: 1.5;
 }
 
-.action-links {
+.unauthorized-container .action-links {
   display: flex;
   justify-content: center;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
-.primary-button,
-.secondary-button {
-  padding: 0.75rem 1.5rem;
-  border-radius: 6px;
-  font-weight: 500;
+.unauthorized-container .primary-button,
+.unauthorized-container .secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 1.5rem;
+  font-weight: 600;
   text-decoration: none;
-  transition: all 0.2s ease;
+  border-radius: 999px;
+  transition: filter 0.15s ease, border-color 0.15s ease;
 }
 
-.primary-button {
-  background-color: #3498db;
-  color: white;
-  border: none;
+.unauthorized-container .primary-button {
+  color: var(--accent-fg);
+  background-color: var(--accent);
+  box-shadow: 0 6px 18px rgba(255, 176, 32, 0.28);
 }
 
-.primary-button:hover {
-  background-color: #2980b9;
+.unauthorized-container .primary-button:hover {
+  filter: brightness(0.95);
 }
 
-.secondary-button {
-  background-color: transparent;
-  color: #3498db;
-  border: 1px solid #3498db;
+.unauthorized-container .secondary-button {
+  color: var(--fg);
+  border: 1px solid var(--line-strong);
 }
 
-.secondary-button:hover {
-  background-color: rgba(52, 152, 219, 0.05);
+.unauthorized-container .secondary-button:hover {
+  border-color: var(--fg);
 }
 
 @media (max-width: 576px) {
-  .action-links {
+  .unauthorized-container .action-links {
     flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .unauthorized-content {
-    padding: 2rem 1.5rem;
   }
 }

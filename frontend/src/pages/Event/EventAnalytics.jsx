@@ -20,9 +20,20 @@ import {
     Legend,
     ArcElement,
 } from 'chart.js';
-import { Bar, Pie } from 'react-chartjs-2';
+import { Bar, Doughnut } from 'react-chartjs-2';
 import axios from '../../config/axios';
 import { format } from 'date-fns';
+import Icon from "../../components/Icon.jsx";
+import { useTheme } from "../../context/ThemeContext.jsx";
+
+// Chart.js draws on a canvas, so it needs real colour values rather than CSS variables.
+const CHART_COLORS = {
+    light: { booked: '#ffb020', available: '#d8d3c8', text: '#5e5a52', grid: '#e2ded4', surface: '#ffffff' },
+    dark: { booked: '#ffb020', available: '#3a3842', text: '#a7a39a', grid: '#2a2a30', surface: '#1a1a1f' },
+};
+const CHART_FONT = { family: '"IBM Plex Sans", system-ui, sans-serif' };
+const formatMoney = (value) =>
+    value.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
 // Register ChartJS components
 ChartJS.register(
@@ -39,6 +50,8 @@ const EventAnalytics = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [analytics, setAnalytics] = useState([]);
+    const { theme } = useTheme();
+    const colors = CHART_COLORS[theme] || CHART_COLORS.light;
 
     useEffect(() => {
         fetchAnalytics();
@@ -69,18 +82,18 @@ const EventAnalytics = () => {
             labels,
             datasets: [
                 {
-                    label: 'Booked Tickets',
+                    label: 'Booked tickets',
                     data: bookedTickets,
-                    backgroundColor: 'rgba(54, 162, 235, 0.5)',
-                    borderColor: 'rgba(54, 162, 235, 1)',
-                    borderWidth: 1,
+                    backgroundColor: colors.booked,
+                    borderRadius: 6,
+                    maxBarThickness: 36,
                 },
                 {
-                    label: 'Available Tickets',
+                    label: 'Available tickets',
                     data: availableTickets,
-                    backgroundColor: 'rgba(75, 192, 192, 0.5)',
-                    borderColor: 'rgba(75, 192, 192, 1)',
-                    borderWidth: 1,
+                    backgroundColor: colors.available,
+                    borderRadius: 6,
+                    maxBarThickness: 36,
                 },
             ],
         };
@@ -95,15 +108,9 @@ const EventAnalytics = () => {
             datasets: [
                 {
                     data: [bookedTickets, availableTickets],
-                    backgroundColor: [
-                        'rgba(54, 162, 235, 0.5)',
-                        'rgba(75, 192, 192, 0.5)',
-                    ],
-                    borderColor: [
-                        'rgba(54, 162, 235, 1)',
-                        'rgba(75, 192, 192, 1)',
-                    ],
-                    borderWidth: 1,
+                    backgroundColor: [colors.booked, colors.available],
+                    borderColor: colors.surface,
+                    borderWidth: 3,
                 },
             ],
         };
@@ -143,7 +150,7 @@ const EventAnalytics = () => {
                 <Grid item xs={12} md={4}>
                     <Card>
                         <CardContent>
-                            <Typography variant="h6" gutterBottom>
+                            <Typography variant="overline" color="text.secondary">
                                 Total Events
                             </Typography>
                             <Typography variant="h3">
@@ -155,15 +162,15 @@ const EventAnalytics = () => {
                 <Grid item xs={12} md={4}>
                     <Card>
                         <CardContent>
-                            <Typography variant="h6" gutterBottom>
+                            <Typography variant="overline" color="text.secondary">
                                 Total Revenue
                             </Typography>
                             <Typography variant="h3">
-                                ${analytics.reduce((sum, event) => {
+                                {formatMoney(analytics.reduce((sum, event) => {
                                     const soldTickets = Number(event.totalTickets || 0) - Number(event.remainingTickets || 0);
                                     const eventRevenue = soldTickets * Number(event.ticketPricing || 0);
                                     return sum + eventRevenue;
-                                }, 0).toFixed(2)}
+                                }, 0))}
                             </Typography>
                         </CardContent>
                     </Card>
@@ -171,7 +178,7 @@ const EventAnalytics = () => {
                 <Grid item xs={12} md={4}>
                     <Card>
                         <CardContent>
-                            <Typography variant="h6" gutterBottom>
+                            <Typography variant="overline" color="text.secondary">
                                 Total Bookings
                             </Typography>
                             <Typography variant="h3">
@@ -192,10 +199,13 @@ const EventAnalytics = () => {
                         options={{
                             responsive: true,
                             maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'top', align: 'end', labels: { color: colors.text, font: CHART_FONT, usePointStyle: true, pointStyle: 'circle', boxWidth: 8 } },
+                            },
                             scales: {
-                                x: { stacked: true },
-                                y: { stacked: true }
-                            }
+                                x: { stacked: true, grid: { display: false }, border: { display: false }, ticks: { color: colors.text, font: CHART_FONT } },
+                                y: { stacked: true, grid: { color: colors.grid }, border: { display: false }, ticks: { color: colors.text, font: CHART_FONT } },
+                            },
                         }}
                     />
                 </Box>
@@ -213,27 +223,28 @@ const EventAnalytics = () => {
                             </Typography>
                             <Box sx={{ mb: 2 }}>
                                 <Typography variant="body2" color="text.secondary">
-                                    📅 {format(new Date(event.date || new Date()), 'PPP')}
+                                    <Icon name="calendar" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />{format(new Date(event.date || new Date()), 'PPP')}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    📍 {event.location || 'No location'}
+                                    <Icon name="pin" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />{event.location || 'No location'}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    💰 Revenue: ${(() => {
-                                        const soldTickets = Number(event.totalTickets || 0) - Number(event.remainingTickets || 0);
-                                        return (soldTickets * Number(event.ticketPricing || 0)).toFixed(2);
-                                    })()}
+                                    <Icon name="tag" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />Revenue: {formatMoney((Number(event.totalTickets || 0) - Number(event.remainingTickets || 0)) * Number(event.ticketPricing || 0))}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
-                                    🎟️ Bookings: {Number(event.bookingsCount || 0)}
+                                    <Icon name="ticket" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />Bookings: {Number(event.bookingsCount || 0)}
                                 </Typography>
                             </Box>
                             <Box sx={{ height: 200 }}>
-                                <Pie
+                                <Doughnut
                                     data={preparePieChartData(event)}
                                     options={{
                                         responsive: true,
                                         maintainAspectRatio: false,
+                                        cutout: '68%',
+                                        plugins: {
+                                            legend: { position: 'right', labels: { color: colors.text, font: CHART_FONT, usePointStyle: true, pointStyle: 'circle', boxWidth: 8 } },
+                                        },
                                     }}
                                 />
                             </Box>

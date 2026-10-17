@@ -10,6 +10,7 @@ import {
     Alert
 } from '@mui/material';
 import { format } from 'date-fns';
+import Icon from "../../components/Icon.jsx";
 
 const BookingCard = ({ booking, onCancel }) => {
     const formatDate = (dateString) => {
@@ -62,14 +63,14 @@ const BookingCard = ({ booking, onCancel }) => {
                             </Alert>
                             <Box sx={{ mb: 2 }}>
                                 <Typography variant="body2" color="text.secondary">
-                                    🎟️ Tickets Booked: {booking.numberOfTicketsBooked || 0}
+                                    <Icon name="ticket" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />Tickets Booked: {booking.numberOfTicketsBooked || 0}
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary" sx={{
                                     fontWeight: 'bold',
                                     fontSize: '1.1rem',
                                     mt: 1
                                 }}>
-                                    💰 Total Price: ${parseFloat(booking.totalPrice || 0).toFixed(2)}
+                                    <Icon name="tag" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />Total Price: ${parseFloat(booking.totalPrice || 0).toFixed(2)}
                                 </Typography>
                             </Box>
                             <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
@@ -102,20 +103,20 @@ const BookingCard = ({ booking, onCancel }) => {
 
                         <Box sx={{ mb: 2 }}>
                             <Typography variant="body2" color="text.secondary">
-                                📅 Event Date: {formatDate(booking.event.date)}
+                                <Icon name="calendar" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />Event Date: {formatDate(booking.event.date)}
                             </Typography>
                             <Typography variant="body2" color="text.secondary">
-                                📍 Location: {booking.event.location || 'Location not available'}
+                                <Icon name="pin" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />Location: {booking.event.location || 'Location not available'}
                             </Typography>
                             <Typography variant="body2" color="text.secondary">
-                                🎟️ Tickets: {ticketCount} x ${ticketPrice.toFixed(2)} each
+                                <Icon name="ticket" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />Tickets: {ticketCount} x ${ticketPrice.toFixed(2)} each
                             </Typography>
                             <Typography variant="body2" color="text.secondary" sx={{
                                 fontWeight: 'bold',
                                 fontSize: '1.1rem',
                                 mt: 1
                             }}>
-                                💰 Total Price: ${bookingTotalPrice.toFixed(2)}
+                                <Icon name="tag" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />Total Price: ${bookingTotalPrice.toFixed(2)}
                             </Typography>
                         </Box>
 

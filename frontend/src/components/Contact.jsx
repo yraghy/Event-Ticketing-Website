@@ -30,10 +30,12 @@ function Contact() {
   return (
     <section className="contact">
       <form onSubmit={onSubmit}>
-        <h2>Contact Us</h2>
+        <h2>Contact us</h2>
+        <p className="contact-intro">Questions about an event or your tickets? Send us a message.</p>
         <div className="input-box">
-          <label>Full Name</label>
+          <label htmlFor="contact-name">Full name</label>
           <input
+            id="contact-name"
             className="field"
             type="text"
             placeholder="Enter your name"
@@ -42,18 +44,20 @@ function Contact() {
           />
         </div>
         <div className="input-box">
-          <label>Email Address</label>
+          <label htmlFor="contact-email">Email address</label>
           <input
+            id="contact-email"
             className="field"
             type="email"
-            placeholder="Enter your Email"
+            placeholder="you@example.com"
             name="email"
             required
           />
         </div>
         <div className="input-box">
-          <label>Enter your Message</label>
+          <label htmlFor="contact-message">Message</label>
           <textarea
+            id="contact-message"
             className="field mess"
             placeholder="Enter your message"
             name="message"

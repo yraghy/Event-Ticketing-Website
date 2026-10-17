@@ -92,7 +92,7 @@ function Profile() {
                         Edit Profile
                     </button>
                     <button
-                        className="btn-yellow"
+                        className="btn-white"
                         onClick={() => navigate("/bookings")}
                         style={{ order: 1 }}
                     >

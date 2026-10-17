@@ -9,13 +9,17 @@ import {
     Box,
     CircularProgress
 } from '@mui/material';
+import Icon from "../../components/Icon.jsx";
 
 const CancelBookingModal = ({ open, onClose, onConfirm, booking, loading }) => {
     return (
         <Dialog open={open} onClose={loading ? undefined : onClose} maxWidth="sm" fullWidth>
             <DialogTitle sx={{ pb: 1 }}>
                 <Box display="flex" alignItems="center" gap={1}>
-                    <Typography variant="h6">⚠️ Cancel Booking</Typography>
+                    <Typography variant="h6" sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                        <Icon name="alert" className="h-5 w-5 text-danger" />
+                        Cancel booking
+                    </Typography>
                 </Box>
             </DialogTitle>
             <DialogContent>

@@ -22,6 +22,7 @@ import { publicAxios } from "../../config/axios";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import EventImage from "../../components/EventImage.jsx";
+import Icon from "../../components/Icon.jsx";
 
 const CATEGORIES = [
   "Conference",
@@ -182,13 +183,13 @@ const EventList = () => {
                     </Typography>
                     <Box sx={{ mt: 2 }}>
                       <Typography variant="body2" color="text.secondary">
-                        📅 {format(new Date(event.date), "PPP")}
+                        <Icon name="calendar" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />{format(new Date(event.date), "PPP")}
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        📍 {event.location}
+                        <Icon name="pin" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />{event.location}
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        💰 ${event.ticketPricing}
+                        <Icon name="tag" className="inline-block h-4 w-4 mr-2 align-[-3px] opacity-80" />${event.ticketPricing}
                       </Typography>
                     </Box>
                     <Box sx={{ mt: 2, display: "flex", gap: 1 }}>

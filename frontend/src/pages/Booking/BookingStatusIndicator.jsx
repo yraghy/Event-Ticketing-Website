@@ -7,13 +7,13 @@ const BookingStatusIndicator = ({ status }) => {
             case 'confirmed':
                 return {
                     color: 'success',
-                    label: '✓ Confirmed',
+                    label: 'Confirmed',
                     tooltip: 'Booking is confirmed'
                 };
             case 'canceled':
                 return {
                     color: 'error',
-                    label: '✕ Canceled',
+                    label: 'Canceled',
                     tooltip: 'Booking has been canceled'
                 };
             default:
