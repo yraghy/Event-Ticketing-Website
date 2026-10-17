@@ -19,6 +19,17 @@
   --accent: #ffb020;
   --accent-fg: #16151a;
   --accent-text: #9a5800;
+  --success: #1f7a4d;
+  --success-bg: #dcf2e5;
+  --danger: #b42318;
+  --danger-bg: #fde4e1;
+  --warning: #8a5300;
+  --warning-bg: #fff1cc;
+  --info: #1d4ed8;
+  --info-bg: #dde7ff;
+  --ring: 0 0 0 3px rgba(255, 176, 32, 0.45);
+  --elev-card: 0 1px 2px rgba(22, 21, 26, 0.04), 0 8px 24px rgba(22, 21, 26, 0.06);
+  --elev-pop: 0 24px 60px rgba(22, 21, 26, 0.18);
 }
 
 :root.dark {
@@ -35,6 +46,17 @@
   --accent: #ffb020;
   --accent-fg: #0e0e10;
   --accent-text: #ffb020;
+  --success: #5fd39a;
+  --success-bg: rgba(95, 211, 154, 0.14);
+  --danger: #ff8a7a;
+  --danger-bg: rgba(255, 122, 107, 0.14);
+  --warning: #ffc04d;
+  --warning-bg: rgba(255, 176, 32, 0.14);
+  --info: #9bb8ff;
+  --info-bg: rgba(143, 179, 255, 0.14);
+  --ring: 0 0 0 3px rgba(255, 176, 32, 0.5);
+  --elev-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px rgba(0, 0, 0, 0.35);
+  --elev-pop: 0 30px 80px rgba(0, 0, 0, 0.6);
 }
 
 /* Exposed as Tailwind utilities, e.g. bg-bg, text-fg, border-line, bg-accent, text-accent-text */
@@ -51,6 +73,16 @@
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
   --color-accent-text: var(--accent-text);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --shadow-card: var(--elev-card);
+  --shadow-pop: var(--elev-pop);
 }
 
 @theme {
@@ -69,6 +101,13 @@
 
   /* Kept in the base layer so Tailwind utilities on a button can override it */
   button {
-    background-color: #f59e0b;
+    background-color: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  /* One visible, on-brand focus ring for keyboard users everywhere */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
   }
 }
