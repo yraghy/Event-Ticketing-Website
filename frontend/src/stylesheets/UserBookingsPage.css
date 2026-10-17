@@ -7,7 +7,7 @@
 .user-bookings-container h2 {
     font-size: 1.8rem;
     margin-bottom: 24px;
-    color: #2c3e50;
+    color: var(--fg);
     border-bottom: 3px solid #f7b500;
     padding-bottom: 10px;
     font-weight: 600;
@@ -20,7 +20,7 @@
 }
 
 .booking-card {
-    background: #fff;
+    background: var(--surface);
     border-radius: 12px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
     padding: 24px;
@@ -34,7 +34,7 @@
 }
 
 .booking-card.canceled {
-    background-color: #f8f9fa;
+    background-color: var(--surface-2);
     border-left: 4px solid #e74c3c;
     opacity: 0.85;
 }
@@ -48,7 +48,7 @@
 
 .booking-date {
     font-size: 0.9rem;
-    color: #7f8c8d;
+    color: var(--muted);
 }
 
 .status-badge {
@@ -75,13 +75,13 @@
 .booking-event-details h3 {
     font-size: 1.3rem;
     margin-bottom: 12px;
-    color: #2c3e50;
+    color: var(--fg);
     font-weight: 600;
 }
 
 .event-datetime, .event-location {
     font-size: 0.95rem;
-    color: #555;
+    color: var(--muted);
     margin-bottom: 8px;
     display: flex;
     align-items: center;
@@ -98,20 +98,20 @@
     align-items: center;
     margin: 20px 0;
     padding: 15px 0;
-    border-top: 1px solid #eee;
-    border-bottom: 1px solid #eee;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
 }
 
 .ticket-count {
     font-weight: 600;
     font-size: 1.1rem;
-    color: #2c3e50;
+    color: var(--fg);
 }
 
 .total-price {
     font-weight: 700;
     font-size: 1.2rem;
-    color: #2c3e50;
+    color: var(--fg);
 }
 
 .booking-actions {
@@ -122,7 +122,7 @@
 }
 
 .view-event-btn {
-    background-color: white;
+    background-color: var(--surface);
     border: 2px solid #f7b500;
     color: #f7b500;
     padding: 10px 16px;
@@ -139,7 +139,7 @@
 }
 
 .cancel-booking-btn {
-    background-color: white;
+    background-color: var(--surface);
     border: 2px solid #e74c3c;
     color: #e74c3c;
     padding: 10px 16px;
@@ -169,7 +169,7 @@
 .no-bookings-container h2 {
     font-size: 1.8rem;
     margin-bottom: 24px;
-    color: #2c3e50;
+    color: var(--fg);
     border-bottom: 3px solid #f7b500;
     padding-bottom: 10px;
 }
@@ -177,7 +177,7 @@
 .no-bookings-message {
     text-align: center;
     padding: 40px;
-    background: #fff;
+    background: var(--surface);
     border-radius: 12px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
 }

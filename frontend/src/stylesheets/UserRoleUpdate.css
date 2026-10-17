@@ -9,7 +9,7 @@
 .role-update-container {
   width: 100%;
   max-width: 500px;
-  background: white;
+  background: var(--surface);
   border-radius: 8px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   padding: 2rem;
@@ -28,12 +28,12 @@
 }
 
 .role-update-container h2 {
-  color: #2c3e50;
+  color: var(--fg);
   margin-top: 0;
   margin-bottom: 1.5rem;
   font-size: 1.5rem;
   font-weight: 600;
-  border-bottom: 1px solid #ecf0f1;
+  border-bottom: 1px solid var(--line);
   padding-bottom: 0.75rem;
   text-align: center;
 }
@@ -56,7 +56,7 @@
 .form-group label {
   display: block;
   margin-bottom: 0.75rem;
-  color: #34495e;
+  color: var(--fg);
   font-weight: 500;
   font-size: 0.95rem;
   text-align: center;
@@ -67,9 +67,9 @@
   padding: 0.75rem;
   border-radius: 6px;
   border: 1px solid #dce1e3;
-  background-color: #f8fafc;
+  background-color: var(--surface-2);
   font-size: 0.95rem;
-  color: #2c3e50;
+  color: var(--fg);
   transition: border-color 0.2s, box-shadow 0.2s;
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232c3e50' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
@@ -97,7 +97,7 @@
   justify-content: center;
   gap: 12px;
   margin-top: 1.5rem;
-  border-top: 1px solid #ecf0f1;
+  border-top: 1px solid var(--line);
   padding-top: 1.5rem;
   width: 90%;
 }

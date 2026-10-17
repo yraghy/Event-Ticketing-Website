@@ -20,12 +20,14 @@ import EditEvent from "./pages/Event/EditEvent.jsx";
 import BookingDetails from "./pages/Booking/BookingDetails.jsx";
 import MyEvents from "./pages/Event/MyEvents.jsx";
 import { AuthProvider } from './context/AuthContext';
+import { useTheme } from './context/ThemeContext.jsx';
 import 'react-toastify/dist/ReactToastify.css';
 import EventAnalytics from "./pages/Event/EventAnalytics.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import ForgotPassword from "./pages/Auth/ForgotPassword.jsx";
 
 function App() {
+    const { theme } = useTheme();
     return (
         <AuthProvider>
             <Navbar />
@@ -83,6 +85,7 @@ function App() {
                 pauseOnFocusLoss
                 draggable
                 pauseOnHover
+                theme={theme}
                 style={{ marginTop: '80px' }}
             />
         </AuthProvider>

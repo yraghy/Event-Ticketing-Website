@@ -1,24 +1,73 @@
 @import "tailwindcss";
 
-/* "Marquee" theme tokens — usable as Tailwind utilities, e.g. bg-ink, text-amber, font-display */
-@theme {
-  --color-ink: #0e0e10;
-  --color-surface: #24222a;
-  --color-line: #2a2a30;
-  --color-line-strong: #4a4a52;
-  --color-cream: #f4f1ea;
-  --color-cream-dim: #c9c5bc;
-  --color-muted: #a7a39a;
-  --color-subtle: #8f8b83;
-  --color-amber: #ffb020;
+/* `dark:` utilities follow the .dark class set by ThemeContext, not the OS setting */
+@custom-variant dark (&:where(.dark, .dark *));
 
+/* Theme values. Light is the default; .dark on <html> switches them.
+   Plain CSS (stylesheets/*.css) uses these directly as var(--fg) etc. */
+:root {
+  color-scheme: light;
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-2: #ece8df;
+  --line: #e2ded4;
+  --line-strong: #bdb7aa;
+  --fg: #16151a;
+  --fg-dim: #3a3833;
+  --muted: #5e5a52;
+  --subtle: #6b665d;
+  --accent: #ffb020;
+  --accent-fg: #16151a;
+  --accent-text: #9a5800;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --bg: #0e0e10;
+  --surface: #1a1a1f;
+  --surface-2: #24222a;
+  --line: #2a2a30;
+  --line-strong: #4a4a52;
+  --fg: #f4f1ea;
+  --fg-dim: #c9c5bc;
+  --muted: #a7a39a;
+  --subtle: #8f8b83;
+  --accent: #ffb020;
+  --accent-fg: #0e0e10;
+  --accent-text: #ffb020;
+}
+
+/* Exposed as Tailwind utilities, e.g. bg-bg, text-fg, border-line, bg-accent, text-accent-text */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-dim: var(--fg-dim);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-text: var(--accent-text);
+}
+
+@theme {
   --font-display: "Anton", "Impact", sans-serif;
   --font-body: "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
-/* Kept in the base layer so Tailwind utilities on a button can override it */
 @layer base {
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Kept in the base layer so Tailwind utilities on a button can override it */
   button {
     background-color: #f59e0b;
   }

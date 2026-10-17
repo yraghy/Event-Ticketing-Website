@@ -22,7 +22,7 @@
 }
 
 .delete-modal {
-  background-color: white;
+  background-color: var(--surface);
   border-radius: 8px;
   width: 90%;
   max-width: 500px;
@@ -44,7 +44,7 @@
 
 .modal-header {
   padding: 15px 20px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--line);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -53,7 +53,7 @@
 .modal-header h2 {
   margin: 0;
   font-size: 1.25rem;
-  color: #333;
+  color: var(--fg);
 }
 
 .close-button {
@@ -61,7 +61,7 @@
   border: none;
   font-size: 1.5rem;
   cursor: pointer;
-  color: #666;
+  color: var(--muted);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -91,11 +91,11 @@
   font-size: 1.1rem;
   margin-bottom: 10px;
   text-align: center;
-  color: #333;
+  color: var(--fg);
 }
 
 .delete-warning {
-  color: #666;
+  color: var(--muted);
   text-align: center;
   margin-bottom: 20px;
   font-size: 0.95rem;
@@ -117,18 +117,18 @@
 
 .modal-footer {
   padding: 15px 20px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--line);
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  background-color: #fafafa;
+  background-color: var(--surface-2);
 }
 
 .cancel-button {
   padding: 10px 16px;
-  background-color: #f5f5f5;
-  color: #333;
-  border: 1px solid #ddd;
+  background-color: var(--surface-2);
+  color: var(--fg);
+  border: 1px solid var(--line);
   border-radius: 4px;
   font-size: 0.95rem;
   cursor: pointer;
@@ -136,7 +136,7 @@
 }
 
 .cancel-button:hover {
-  background-color: #e0e0e0;
+  background-color: var(--line);
 }
 
 .delete-button {

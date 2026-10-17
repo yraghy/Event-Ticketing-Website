@@ -1,5 +1,5 @@
 .book-ticket-form {
-    background: #fff;
+    background: var(--surface);
     border-radius: 12px;
     padding: 24px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
@@ -11,7 +11,7 @@
 .book-ticket-form h3 {
     margin-top: 0;
     font-size: 1.5rem;
-    color: #2c3e50;
+    color: var(--fg);
     margin-bottom: 16px;
     font-weight: 600;
 }
@@ -39,13 +39,13 @@
 
 .price-info {
     margin-bottom: 16px;
-    color: #555;
+    color: var(--muted);
 }
 
 .ticket-price {
     font-size: 1.2rem;
     font-weight: 600;
-    color: #2c3e50;
+    color: var(--fg);
 }
 
 .quantity-selector {
@@ -56,25 +56,25 @@
     display: block;
     margin-bottom: 8px;
     font-weight: 500;
-    color: #333;
+    color: var(--fg);
 }
 
 .quantity-controls {
     display: flex;
     align-items: center;
-    border: 1px solid #ddd;
+    border: 1px solid var(--line);
     border-radius: 8px;
     overflow: hidden;
 }
 
 .quantity-btn {
-    background: #f5f5f5;
+    background: var(--surface-2);
     border: none;
     padding: 10px 16px;
     font-size: 1.2rem;
     cursor: pointer;
     transition: all 0.2s ease;
-    color: #333;
+    color: var(--fg);
 }
 
 .quantity-btn:hover:not(:disabled) {
@@ -83,7 +83,7 @@
 }
 
 .quantity-btn:disabled {
-    color: #aaa;
+    color: var(--muted);
     cursor: not-allowed;
 }
 
@@ -91,8 +91,8 @@
     width: 60px;
     text-align: center;
     border: none;
-    border-left: 1px solid #ddd;
-    border-right: 1px solid #ddd;
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
     padding: 10px 4px;
     font-size: 1rem;
     font-weight: 500;
@@ -110,19 +110,19 @@
     align-items: center;
     padding: 16px 0;
     margin-bottom: 20px;
-    border-top: 1px solid #eee;
-    border-bottom: 1px solid #eee;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
 }
 
 .total-label {
     font-weight: 500;
-    color: #2c3e50;
+    color: var(--fg);
 }
 
 .total-price {
     font-size: 1.4rem;
     font-weight: 700;
-    color: #2c3e50;
+    color: var(--fg);
 }
 
 .book-btn {
@@ -156,7 +156,7 @@
     margin-top: 16px;
     text-align: center;
     font-size: 0.95rem;
-    color: #7f8c8d;
+    color: var(--muted);
 }
 
 .login-prompt a {
@@ -170,9 +170,9 @@
 }
 
 .sold-out {
-    background-color: #f8f9fa;
+    background-color: var(--surface-2);
     text-align: center;
-    color: #7f8c8d;
+    color: var(--muted);
     border-top: 4px solid #e74c3c;
 }
 
