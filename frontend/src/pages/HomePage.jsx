@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { publicAxios } from "../config/axios";
 import { useAuth } from "../context/AuthContext";
+import EventImage from "../components/EventImage.jsx";
 
 const CATEGORIES = ["Concert", "Conference", "Workshop", "Exhibition", "Sport"];
 const ON_SALE_COUNT = 5;
@@ -11,13 +12,10 @@ const LOW_STOCK = 10;
 const formatPrice = (price) =>
   Number(price) === 0 ? "Free" : `$${Number(price).toFixed(2).replace(/\.00$/, "")}`;
 
-// Events store image as a URL/data string when present; anything else falls back to a placeholder.
-const imageUrl = (event) => (typeof event.image === "string" && event.image ? event.image : null);
-
 function stockLabel(remaining) {
   if (remaining <= 0) return { text: "SOLD OUT", className: "text-subtle" };
-  if (remaining <= LOW_STOCK) return { text: `${remaining} LEFT`, className: "text-amber" };
-  return { text: "AVAILABLE", className: "text-cream-dim" };
+  if (remaining <= LOW_STOCK) return { text: `${remaining} LEFT`, className: "text-accent-text" };
+  return { text: "AVAILABLE", className: "text-fg-dim" };
 }
 
 function ArrowIcon() {
@@ -39,7 +37,6 @@ function ArrowIcon() {
 }
 
 function FeaturedEvent({ event }) {
-  const image = imageUrl(event);
   const date = new Date(event.date);
 
   return (
@@ -48,7 +45,7 @@ function FeaturedEvent({ event }) {
       className="container mx-auto px-6 pt-14 pb-16 flex flex-wrap gap-12 items-stretch"
     >
       <div className="flex-[999_1_560px] min-w-0 flex flex-col justify-between gap-8">
-        <p className="font-mono text-sm tracking-[0.12em] text-amber">
+        <p className="font-mono text-sm tracking-[0.12em] text-accent-text">
           FEATURED · {event.category ? event.category.toUpperCase() : "NEXT UP"}
         </p>
         <h1
@@ -57,7 +54,7 @@ function FeaturedEvent({ event }) {
         >
           {event.title}
         </h1>
-        <dl className="flex flex-wrap gap-8 font-mono text-[15px] text-cream-dim">
+        <dl className="flex flex-wrap gap-8 font-mono text-[15px] text-fg-dim">
           <div>
             <dt className="text-xs text-subtle mb-1">DATE</dt>
             <dd>{format(date, "EEE d MMM · HH:mm").toUpperCase()}</dd>
@@ -74,26 +71,24 @@ function FeaturedEvent({ event }) {
         <div className="flex flex-wrap gap-3 items-center">
           <Link
             to={`/events/${event._id}`}
-            className="flex items-center gap-2.5 min-h-13 px-7 rounded-full bg-amber text-ink font-semibold text-[17px] hover:opacity-90"
+            className="flex items-center gap-2.5 min-h-13 px-7 rounded-full bg-accent text-accent-fg font-semibold text-[17px] hover:opacity-90"
           >
             {event.remainingTickets > 0 ? "Book tickets" : "View event"}
             <ArrowIcon />
           </Link>
           {event.remainingTickets > 0 && event.remainingTickets <= 50 && (
-            <span className="font-mono text-sm text-amber">
+            <span className="font-mono text-sm text-accent-text">
               ● {event.remainingTickets} tickets left
             </span>
           )}
         </div>
       </div>
-      <div className="flex-[1_1_380px] min-h-[280px] sm:min-h-[480px] rounded border border-[#34323a] bg-surface overflow-hidden">
-        {image ? (
-          <img src={image} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <div className="h-full w-full flex items-end p-5 font-mono text-[13px] text-muted">
-            {event.title}
-          </div>
-        )}
+      <div className="relative flex-[1_1_380px] min-h-[280px] sm:min-h-[480px] rounded border border-line overflow-hidden">
+        <EventImage
+          event={event}
+          className="absolute inset-0 h-full w-full"
+          titleClassName="text-5xl"
+        />
       </div>
     </section>
   );
@@ -114,14 +109,14 @@ function OnSaleRow({ event }) {
         <div className="text-[22px] font-semibold">{event.title}</div>
         <div className="text-sm text-muted mt-1">{event.location}</div>
       </div>
-      <div className="flex-[0_0_140px] font-mono text-[13px] text-cream-dim uppercase tracking-[0.08em]">
+      <div className="flex-[0_0_140px] font-mono text-[13px] text-fg-dim uppercase tracking-[0.08em]">
         {event.category || "Other"}
       </div>
       <div className={`flex-[0_0_100px] font-mono text-[13px] ${stock.className}`}>{stock.text}</div>
       <Link
         to={`/events/${event._id}`}
         aria-label={`${soldOut ? "View" : "Book"} ${event.title}`}
-        className="flex-[0_0_140px] flex items-center justify-center min-h-11 rounded-full border border-cream text-[15px] font-medium hover:bg-cream hover:text-ink"
+        className="flex-[0_0_140px] flex items-center justify-center min-h-11 rounded-full border border-fg text-[15px] font-medium hover:bg-fg hover:text-bg"
       >
         {soldOut ? "View" : formatPrice(event.ticketPricing)}
       </Link>
@@ -158,7 +153,7 @@ function HomePage() {
   const onSale = events.slice(0, ON_SALE_COUNT);
 
   return (
-    <main className="min-h-screen bg-ink text-cream font-body">
+    <main className="min-h-screen bg-bg text-fg font-body">
       {loading ? (
         <section className="container mx-auto px-6 py-24" aria-busy="true">
           <p className="font-mono text-sm tracking-[0.12em] text-subtle">LOADING EVENTS…</p>
@@ -167,7 +162,7 @@ function HomePage() {
         <FeaturedEvent event={featured} />
       ) : (
         <section className="container mx-auto px-6 pt-14 pb-16">
-          <p className="font-mono text-sm tracking-[0.12em] text-amber mb-8">EVENTTIX</p>
+          <p className="font-mono text-sm tracking-[0.12em] text-accent-text mb-8">EVENTTIX</p>
           <h1 className="font-display font-normal uppercase text-6xl sm:text-8xl lg:text-[120px] leading-[0.92]">
             Live events,
             <br />
@@ -188,7 +183,7 @@ function HomePage() {
             >
               On sale now
             </h2>
-            <Link to="/events" className="text-[15px] text-amber hover:underline">
+            <Link to="/events" className="text-[15px] text-accent-text hover:underline">
               See all events →
             </Link>
           </div>
@@ -213,17 +208,17 @@ function HomePage() {
         >
           BROWSE BY CATEGORY
         </h2>
-        <ul className="flex flex-wrap gap-x-7 gap-y-1 font-display uppercase text-5xl sm:text-[64px] leading-[1.1]">
+        <ul className="flex flex-wrap gap-x-4 sm:gap-x-7 gap-y-1 font-display uppercase text-[40px] sm:text-[64px] leading-[1.1]">
           {CATEGORIES.map((category, index) => (
-            <li key={category} className="flex gap-7">
+            <li key={category} className="flex gap-4 sm:gap-7">
               <Link
                 to={`/events?category=${encodeURIComponent(category)}`}
-                className="hover:text-amber"
+                className="hover:text-accent-text"
               >
                 {category}
               </Link>
               {index < CATEGORIES.length - 1 && (
-                <span aria-hidden="true" className="text-amber">/</span>
+                <span aria-hidden="true" className="text-accent-text">/</span>
               )}
             </li>
           ))}
@@ -232,7 +227,7 @@ function HomePage() {
 
       {(!user || user.role === "Organizer") && (
         <section className="container mx-auto px-6 mb-14">
-          <div className="bg-amber text-ink rounded p-10 flex flex-wrap gap-6 justify-between items-center">
+          <div className="bg-accent text-accent-fg rounded p-10 flex flex-wrap gap-6 justify-between items-center">
             <div className="flex-[1_1_420px]">
               <h2 className="font-display font-normal uppercase text-[40px] leading-tight mb-2">
                 Running an event?
@@ -244,7 +239,7 @@ function HomePage() {
             </div>
             <Link
               to={user ? "/my-events/new" : "/register"}
-              className="flex items-center min-h-13 px-7 rounded-full bg-ink text-cream font-semibold hover:opacity-90"
+              className="flex items-center min-h-13 px-7 rounded-full bg-fg text-bg font-semibold hover:opacity-90"
             >
               {user ? "Create an event" : "Get started"}
             </Link>
@@ -256,8 +251,8 @@ function HomePage() {
         <div className="container mx-auto flex flex-wrap justify-between gap-4 text-sm text-muted">
           <p>© {new Date().getFullYear()} EventTix</p>
           <nav aria-label="Footer" className="flex flex-wrap gap-6">
-            <Link to="/events" className="hover:text-amber">Events</Link>
-            <Link to="/contact" className="hover:text-amber">Contact</Link>
+            <Link to="/events" className="hover:text-accent-text">Events</Link>
+            <Link to="/contact" className="hover:text-accent-text">Contact</Link>
           </nav>
         </div>
       </footer>

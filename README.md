@@ -35,6 +35,17 @@ Before running the project, ensure you have the following installed:
    npm start
    ```
 
+### Demo data
+Load sample events (with images), bookings and three demo accounts:
+```sh
+npm run seed
+```
+Demo logins (password `Demo1234!`): `admin@eventtix.demo`, `organizer@eventtix.demo`, `user@eventtix.demo`.
+
+The script only replaces data owned by those demo accounts, so it is safe to re-run. It refuses to run against a remote `MONGO_URI` (e.g. Atlas) unless you pass `--force`: `npm run seed -- --force`.
+
+Event booking and cancellation use MongoDB transactions, so a local database must run as a replica set (Atlas already does).
+
 ## Contributing
 We welcome contributions! Follow these steps:
 1. Fork the repository.

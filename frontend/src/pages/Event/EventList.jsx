@@ -4,7 +4,6 @@ import {
   Grid,
   Card,
   CardContent,
-  CardMedia,
   Typography,
   Box,
   CircularProgress,
@@ -22,10 +21,7 @@ import { format } from "date-fns";
 import { publicAxios } from "../../config/axios";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-
-// Default placeholder image
-const DEFAULT_IMAGE =
-  "https://placehold.co/600x400/e9ecef/495057?text=Event+Image";
+import EventImage from "../../components/EventImage.jsx";
 
 const CATEGORIES = [
   "Conference",
@@ -175,12 +171,7 @@ const EventList = () => {
                     flexDirection: "column",
                   }}
                 >
-                  <CardMedia
-                    component="img"
-                    height="200"
-                    image={event.image || DEFAULT_IMAGE}
-                    alt={event.title}
-                  />
+                  <EventImage event={event} className="h-[200px] w-full" titleClassName="text-3xl" />
                   <CardContent sx={{ flexGrow: 1 }}>
                     <Typography gutterBottom variant="h5" component="h2">
                       {event.title}

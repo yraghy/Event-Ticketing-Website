@@ -15,6 +15,7 @@ import {
 import axios from "../../config/axios";
 import { toast } from 'react-toastify';
 import { useAuth } from "../../context/AuthContext";
+import EventImageField from "../../components/EventImageField.jsx";
 
 const CATEGORIES = [
     "Conference",
@@ -40,7 +41,8 @@ const EditEvent = () => {
         category: "",
         ticketPricing: "",
         totalTickets: "",
-        remainingTickets: ""
+        remainingTickets: "",
+        image: null
     });
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
@@ -64,7 +66,8 @@ const EditEvent = () => {
                         category: eventData.category || "",
                         ticketPricing: eventData.ticketPricing || "",
                         totalTickets: eventData.totalTickets || "",
-                        remainingTickets: eventData.remainingTickets || ""
+                        remainingTickets: eventData.remainingTickets ?? "",
+                        image: eventData.image || null
                     });
                 } else {
                     // Fetch event data if not provided in navigation state
@@ -82,7 +85,8 @@ const EditEvent = () => {
                         category: event.category || "",
                         ticketPricing: event.ticketPricing || "",
                         totalTickets: event.totalTickets || "",
-                        remainingTickets: event.remainingTickets || ""
+                        remainingTickets: event.remainingTickets ?? "",
+                        image: event.image || null
                     });
                 }
                 setError(null);
@@ -112,7 +116,7 @@ const EditEvent = () => {
         setError(null);
 
         try {
-            // Format the data before sending, excluding remainingTickets
+            // The server works out remainingTickets from the change in totalTickets
             const updatedFormData = {
                 title: formData.title,
                 description: formData.description,
@@ -121,7 +125,7 @@ const EditEvent = () => {
                 category: formData.category,
                 ticketPricing: parseFloat(formData.ticketPricing),
                 totalTickets: parseInt(formData.totalTickets),
-                remainingTickets: parseInt(formData.totalTickets) // Set remaining tickets equal to total tickets
+                image: formData.image
             };
 
             console.log('Sending update data:', updatedFormData);
@@ -245,6 +249,12 @@ const EditEvent = () => {
                             onChange={handleInputChange}
                             required
                             fullWidth
+                        />
+
+                        <EventImageField
+                            value={formData.image}
+                            onChange={(image) => setFormData(prev => ({ ...prev, image }))}
+                            onError={setError}
                         />
 
                         <Box display="flex" gap={2} justifyContent="flex-end">

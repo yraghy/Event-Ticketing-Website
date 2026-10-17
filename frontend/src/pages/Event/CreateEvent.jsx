@@ -15,6 +15,7 @@ import {
 import { toast } from 'react-toastify';
 import axios from "../../config/axios";
 import { useAuth } from "../../context/AuthContext";
+import EventImageField from "../../components/EventImageField.jsx";
 
 const CATEGORIES = [
   "Conference",
@@ -25,8 +26,6 @@ const CATEGORIES = [
   "Other"
 ];
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-const ALLOWED_FILE_TYPES = ['image/jpeg', 'image/png', 'image/gif'];
 
 function CreateEvent() {
   const navigate = useNavigate();
@@ -83,6 +82,7 @@ function CreateEvent() {
       category: formData.category || "Other",
       ticketPricing: Number(formData.ticketPricing),
       totalTickets: Number(formData.totalTickets),
+      image,
     };
 
     setLoading(true);
@@ -132,23 +132,6 @@ function CreateEvent() {
     }));
   };
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    if (!ALLOWED_FILE_TYPES.includes(file.type)) {
-      setError("Please upload an image file (JPEG, PNG, or GIF)");
-      return;
-    }
-
-    if (file.size > MAX_FILE_SIZE) {
-      setError("File size should be less than 5MB");
-      return;
-    }
-
-    setImage(file);
-    setError(null);
-  };
 
   return (
     <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
@@ -246,25 +229,7 @@ function CreateEvent() {
               fullWidth
             />
 
-            <Box>
-              <input
-                accept="image/*"
-                style={{ display: 'none' }}
-                id="image-upload"
-                type="file"
-                onChange={handleImageChange}
-              />
-              <label htmlFor="image-upload">
-                <Button variant="outlined" component="span" fullWidth>
-                  Upload Event Image
-                </Button>
-              </label>
-              {image && (
-                <Typography variant="caption" display="block" mt={1}>
-                  Selected file: {image.name}
-                </Typography>
-              )}
-            </Box>
+            <EventImageField value={image} onChange={setImage} onError={setError} />
 
             <Button
               type="submit"

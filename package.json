@@ -1,7 +1,8 @@
 {
   "type": "module",
   "scripts": {
-    "dev": "nodemon backend/index.js"
+    "dev": "nodemon backend/index.js",
+    "seed": "node backend/seed.js"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",

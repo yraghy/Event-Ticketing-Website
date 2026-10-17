@@ -7,7 +7,7 @@ const eventSchema = new mongoose.Schema(
     date: { type: Date, required: true },
     location: { type: String, required: true },
     category: { type: String },
-    image: { data: Buffer, contentType: String },
+    image: { type: String, default: null }, // Image URL or data URL
     status: {
       type: String,
       enum: ["approved", "pending", "declined"],
